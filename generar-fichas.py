@@ -72,6 +72,10 @@ def ficha(p):
 
     s = re.sub(r'"name": "[^"]*"', f'"name": "{p["titulo"]} en {p["municipio"]}"', s, 1)
     s = re.sub(r'"description": "[^"]*"', f'"description": "Habitación individual amueblada en piso compartido de {p["piso"].split(",")[0]}."', s, 1)
+    if p.get('pareja'):   # habitación que admite pareja: la plantilla dice lo contrario por defecto
+        s = s.replace('· La habitación es individual: no se admiten parejas.', '· Se admiten parejas.')
+        s = s.replace('<span class="k">Tipo</span><span class="v">Individual</span>', '<span class="k">Tipo</span><span class="v">Doble, apta para pareja</span>')
+        s = s.replace('Habitación individual amueblada', 'Habitación doble amueblada')
     s = re.sub(r'  "floorSize": \{.*?\n  \},\n', '', s, 1, flags=re.S)
     s = re.sub(r'"streetAddress": "[^"]*"', f'"streetAddress": "{p["calle"]}"', s, 1)
     s = re.sub(r'"addressLocality": "[^"]*"', f'"addressLocality": "{p["municipio"]}"', s, 1)

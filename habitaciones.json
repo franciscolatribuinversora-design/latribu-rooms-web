@@ -327,5 +327,44 @@
    "Amplias terrazas",
    "Limpieza de zonas comunes y wifi incluidos (suministros aparte)"
   ]
+ },
+ {
+  "slug": "rio-turia-leganes-h4",
+  "zona": "San Nicasio · Leganés",
+  "municipio": "Leganés",
+  "calle": "Calle Río Turia",
+  "cp": "28913",
+  "titulo": "Con baño privado, cama de 150 y Smart TV de 40 pulgadas, apta para pareja",
+  "precio": 600,
+  "suministros": 60,
+  "disponible": "Ahora",
+  "piso": "67 m², 4 habitaciones, 2 baños y cocina con comedor",
+  "planta": "Bajo exterior",
+  "portada": "01",
+  "idealista": "110873742",
+  "claim": "Habitación para pareja con baño privado dentro de la habitación, cama de 150 a estrenar con canapé, armario de 3 puertas con espejo, cómoda, nevera minibar y Smart TV de 40 pulgadas, en un piso exterior y luminoso a 4 minutos del metro Leganés Central y de la Universidad Carlos III.",
+  "meta": "Habitación con baño privado, cama de 150 y Smart TV de 40 pulgadas en Calle Río Turia, San Nicasio (Leganés). Apta para pareja. 600€/mes sin honorarios de agencia.",
+  "nota": "A 4 minutos del metro de Leganés Central y de la Universidad Carlos III. Se admiten parejas. Estancia mínima de 6 meses; para entrar se pide 1 mes de fianza y 1 mes de alquiler, y contrato de trabajo o carta de aceptación de la universidad. No se admiten mascotas ni menores de edad.",
+  "resumen": "🚿 Baño privado · 🛏 Cama de 150 · 👫 Apta para pareja · 📺 Smart TV 40\"",
+  "habitacion": [
+   "Baño privado dentro de la habitación, con plato de ducha",
+   "Cama de 150 cm a estrenar, con canapé",
+   "Armario de 3 puertas con espejo",
+   "Cómoda de 5 cajones",
+   "Escritorio y silla",
+   "Smart TV de 40 pulgadas",
+   "2 mesitas de noche y 2 lámparas",
+   "Nevera minibar con congelador",
+   "Ventilador de techo",
+   "Calefacción por caldera",
+   "Wifi incluido",
+   "Cerradura propia"
+  ],
+  "comunes": [
+   "Cocina totalmente equipada y amueblada, con horno y microondas",
+   "Zona de comedor y lavadora",
+   "Limpieza de zonas comunes y wifi incluidos (60 € de suministros aparte)"
+  ],
+  "pareja": true
  }
 ]
