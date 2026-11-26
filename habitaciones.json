@@ -296,17 +296,17 @@
   "municipio": "Madrid",
   "calle": "Calle de Ribadavia",
   "cp": "28029",
-  "titulo": "Premium con cama de 150 y aire acondicionado: 605 € solo, 709 € en pareja",
-  "precio": 605,
+  "titulo": "Premium con cama de 150 y aire acondicionado: 599 € solo, 699 € en pareja",
+  "precio": 599,
   "disponible": "Ahora",
   "piso": "140 m², 2 baños completos y terrazas",
   "planta": "3ª exterior, con ascensor",
   "portada": "03",
   "idealista": "112997101",
-  "claim": "Habitación premium con cama de 150 con cabecero, dos mesitas, armario empotrado, espejo de cuerpo entero, Smart TV de 40 pulgadas y aire acondicionado, en un piso exterior de 140 m² con dos baños completos y terrazas, a 9 minutos del metro Barrio del Pilar. 605 €/mes para una persona o 709 €/mes para pareja.",
-  "meta": "Habitación premium con cama de 150 y aire acondicionado en Calle de Ribadavia, Barrio del Pilar (Madrid). Piso exterior de 140 m² con 2 baños y terrazas. 605€/mes para una persona, 709€/mes en pareja, sin honorarios de agencia.",
-  "nota": "A menos de 9 minutos del metro de Barrio del Pilar, cerca de hospitales, centros comerciales y oficinas. 605 €/mes para una persona o 709 €/mes en pareja (suministros aparte). Estancia mínima de 6 meses; fianza de mes y medio; se pide contrato de trabajo o carta de aceptación de la universidad. No se admiten mascotas.",
-  "resumen": "🛏 Cama de 150 · 👫 709 € en pareja · ❄️ Aire acondicionado · 🚿 2 baños",
+  "claim": "Habitación premium con cama de 150 con cabecero, dos mesitas, armario empotrado, espejo de cuerpo entero, Smart TV de 40 pulgadas y aire acondicionado, en un piso exterior de 140 m² con dos baños completos y terrazas, a 9 minutos del metro Barrio del Pilar. 599 €/mes para una persona o 699 €/mes para pareja.",
+  "meta": "Habitación premium con cama de 150 y aire acondicionado en Calle de Ribadavia, Barrio del Pilar (Madrid). Piso exterior de 140 m² con 2 baños y terrazas. 599€/mes para una persona, 699€/mes en pareja, sin honorarios de agencia.",
+  "nota": "A menos de 9 minutos del metro de Barrio del Pilar, cerca de hospitales, centros comerciales y oficinas. 599 €/mes para una persona o 699 €/mes en pareja (suministros aparte). Estancia mínima de 6 meses; fianza de mes y medio; se pide contrato de trabajo o carta de aceptación de la universidad. No se admiten mascotas.",
+  "resumen": "🛏 Cama de 150 · 👫 699 € en pareja · ❄️ Aire acondicionado · 🚿 2 baños",
   "habitacion": [
    "Cama de 150 cm con cabecero",
    "Dos mesitas de noche con lámparas",
@@ -326,7 +326,8 @@
    "2 baños completos",
    "Amplias terrazas",
    "Limpieza de zonas comunes y wifi incluidos (suministros aparte)"
-  ]
+  ],
+  "pareja": true
  },
  {
   "slug": "rio-turia-leganes-h4",
