@@ -367,5 +367,42 @@
    "Limpieza de zonas comunes y wifi incluidos (60 € de suministros aparte)"
   ],
   "pareja": true
+ },
+ {
+  "slug": "jimenez-e-iglesias-getafe-h2",
+  "zona": "Universidad · Getafe",
+  "municipio": "Getafe",
+  "calle": "Calle Jiménez e Iglesias",
+  "cp": "28903",
+  "titulo": "Individual con cama de 105, canapé y Smart TV de 40 pulgadas",
+  "precio": 410,
+  "suministros": 40,
+  "disponible": "Ahora",
+  "piso": "68 m², 4 habitaciones, 1 baño y cocina con comedor",
+  "planta": "2ª exterior, con ascensor",
+  "portada": "01",
+  "idealista": "112948420",
+  "claim": "Habitación individual con cama de 105 a estrenar, canapé y Smart TV de 40 pulgadas en un piso exterior y luminoso, a 3 minutos del metro de Juan de la Cierva y 5 de la UC3M.",
+  "meta": "Individual con cama de 105, canapé y Smart TV de 40 pulgadas en Calle Jiménez e Iglesias, Universidad (Getafe). Piso exterior de 68 m² con ascensor. 410€/mes sin honorarios de agencia.",
+  "habitacion": [
+   "Cama de 105 cm a estrenar, con canapé",
+   "Armario de 2 puertas",
+   "Espejo de cuerpo entero",
+   "Escritorio y silla",
+   "Smart TV de 40 pulgadas",
+   "Mesa con silla y lámpara",
+   "Ventilador de techo",
+   "Calefacción eléctrica",
+   "Wifi en la habitación",
+   "Cerradura propia"
+  ],
+  "comunes": [
+   "Cocina totalmente amueblada y equipada, con horno y microondas",
+   "Zona de comedor",
+   "Baño completo con plato de ducha",
+   "Limpieza de zonas comunes y wifi incluidos (40 € de suministros aparte)"
+  ],
+  "nota": "A 3 minutos del metro de Juan de la Cierva y 5 de la Universidad Carlos III. Estancia mínima de 6 meses; para entrar se pide 1 mes de fianza y 1 mes de alquiler, y contrato de trabajo o carta de aceptación de la universidad. No se admiten parejas, mascotas ni menores de edad.",
+  "resumen": "🛏 Cama de 105 · 📺 Smart TV 40\" · 🛗 Con ascensor · 🎓 5 min. UC3M"
  }
 ]
