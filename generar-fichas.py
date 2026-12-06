@@ -93,7 +93,7 @@ def ficha(p):
     s = re.sub(r'<p class="precio">[^<]*<span class="mes">/mes</span></p>',
                f'<p class="precio">{p["precio"]}€<span class="mes">/mes</span></p>', s, 1)
     s = re.sub(r'<p class="claim-detalle">[^<]*</p>', f'<p class="claim-detalle">{p["claim"]}</p>', s, 1)
-    s = re.sub(r'alt="[^"]*"', f'alt="{p["titulo"]}"', s, 1)
+    s = re.sub(r'(<img id="foto" src="[^"]*" alt=")[^"]*(")', lambda m: m.group(1) + p["titulo"] + m.group(2), s, 1)
     s = re.sub(r'<span class="contador" id="contador">1 / \d+</span>',
                f'<span class="contador" id="contador">1 / {len(fotos)}</span>', s, 1)
     s = re.sub(r'<p class="pie-foto" id="pie">[^<]*</p>', f'<p class="pie-foto" id="pie">{p["titulo"]}</p>', s, 1)
