@@ -37,7 +37,7 @@ const distOf = m => m.startsWith("Madrid")?DISTRICTS[0]:DISTRICTS.find(d=>d.id==
 
 const SPECIAL = [
   { id:"torre", kind:"torre", nombre:"Torre de agentes", sub:"Una planta por agente · ático del jefe arriba", tile:[2,49], fp:2 },
-  { id:"reformas", kind:"reformas", nombre:"Edificio de Reformas", sub:"Manolo · Elías · Mohamed", tile:[8,49], fp:2 },
+  { id:"reformas", kind:"reformas", nombre:"Edificio de Reformas", sub:"Los reformistas de La Tribu", tile:[8,49], fp:2 },
   { id:"correos", kind:"correos", nombre:"Correos", sub:"Gmail · facturas y administradores", tile:[12,49], fp:1 },
   { id:"motos", kind:"motos", nombre:"Parada de motos", sub:"WhatsApp · cada moto es un chat", tile:[14,49], fp:1 },
   { id:"odoo", kind:"odoo", nombre:"Nave Odoo", sub:"Factura mensual a cada propietario", tile:[16,49], fp:2 },
@@ -445,8 +445,8 @@ function vehicle(kind,mat,label){ const g=new THREE.Group(); const L=kind==="mot
   g.traverse(m=>{ if(m.isMesh){ m.castShadow=true; } }); live3d.add(g); return g; }
 function spawnTrip(kind, fromId, toId, opts={}){ const from=byId(fromId), to=byId(toId); if(!from||!to) return; const p=route(roadPt(from),roadPt(to)); movers.push({kind,mesh:vehicle(kind,opts.mat,opts.label),path:p,back:[...p].reverse(),t:0,phase:"go",speed:(opts.speed||.00025)/Math.max(1,pathLen(p)/8),target:to,wait:opts.wait||1500,pop:opts.pop,popCol:opts.popCol}); }
 let tareaIdx=0;
-function pacoLoop(){ if(reduced) return; const t=HOY_TAREAS[tareaIdx%HOY_TAREAS.length]; tareaIdx++; spawnTrip("furgo","aeropuerto",t[1],{pop:"🔧 "+hm(t[0]),mat:M.accent,label:"PACO",popCol:C.accent,wait:1800}); setTimeout(pacoLoop,9000); }
-function obrasLoop(){ if(reduced) return; const o=OBRAS.filter(o=>o.fase!=="hecho"); const pick=o[Math.floor(Math.random()*o.length)]; spawnTrip("camion","reformas",pick.viv,{pop:"🏗",mat:M.obra,label:"OBRA",popCol:C.obra,speed:.0002}); setTimeout(obrasLoop,11000+Math.random()*4000); }
+function pacoLoop(){ if(reduced || !HOY_TAREAS.length) return; const t=HOY_TAREAS[tareaIdx%HOY_TAREAS.length]; tareaIdx++; spawnTrip("furgo","aeropuerto",t[1],{pop:"🔧 "+hm(t[0]),mat:M.accent,label:"PACO",popCol:C.accent,wait:1800}); setTimeout(pacoLoop,9000); }
+function obrasLoop(){ if(reduced) return; const o=OBRAS.filter(o=>o.fase!=="hecho"); const pick=o[Math.floor(Math.random()*o.length)]; if(!pick){ setTimeout(obrasLoop,20000); return; } spawnTrip("camion","reformas",pick.viv,{pop:"🏗",mat:M.obra,label:"OBRA",popCol:C.obra,speed:.0002}); setTimeout(obrasLoop,11000+Math.random()*4000); }
 function motoLoop(){ if(reduced) return; const vs=VIVIENDAS.filter(v=>vLevel(v)!=="obra"); const v=vs[Math.floor(Math.random()*vs.length)]; spawnTrip("moto","motos",v.id,{pop:"💬",popCol:C.ok,speed:.00035,wait:900}); setTimeout(motoLoop,4500+Math.random()*3000); }
 movers.push({kind:"loop",mesh:vehicle("camion",M.accent,"Odoo"),path:[[25.5,23.5],[14.5,23.5],[14.5,8.5],[25.5,8.5],[25.5,23.5]],t:.1,speed:.00008});
 // coches de fondo en autovías
@@ -646,7 +646,7 @@ function openPanel(o){
     html += `<div class="sect">Reformistas (de arriba abajo)</div><ul class="list">`+REFORMISTAS.map(r=>`<li><i class="obra"></i><div><b>${esc(r.nombre)}</b> <span class="meta">${esc(r.rango)}</span><br><span class="meta">WhatsApp: «${esc(r.wa)}» · también chats «Reformista Calle …» por obra</span></div></li>`).join("")+`</ul>`;
     html += `<div class="sect">Obras</div><ul class="list">`+OBRAS.map(ob=>{const v=viv(ob.viv);return `<li><i class="${ob.fase==="hecho"?"ok":ob.fase==="montaje"?"warn":"obra"}"></i><div><b>${esc(v.nombre)}</b> <span class="meta">${esc(v.muni)} · ${esc(v.prop)}</span><br><span>${esc(ob.estado)}</span><br><span class="meta">Reformista: ${esc(ob.reformista||"por asignar")}</span></div></li>`}).join("")+`</ul>`;
     html += `<div class="sect">Operaciones en marcha (cuadro de mando)</div><ul class="list">`+OPERACIONES.map(([n,f])=>`<li><i class="idle"></i><span>${esc(n)} <span class="meta">· ${esc(f)}</span></span></li>`).join("")+`</ul>`;
-    html += `<div class="note">Manolo lleva Jarama 9, Leganés 24 y Av. Ciudades 88; Elías lleva Alpujarras 16. El resto, por confirmar.</div>`;
+    
   } else if(o.kind==="aeropuerto"){
     pTitle.textContent="Aeropuerto"; pSub.textContent="Tu calendario: cada tarea despega a su hora";
     html += `<div class="sect">Vuelos de hoy (sábado 24)</div><ul class="list">`+HOY_TAREAS.map(t=>`<li><i class="${t[0]<=rewMin?"ok":"accent"}"></i><time>${hm(t[0])}</time><div><span>${esc(t[2])}</span><br><span class="meta">${esc(viv(t[1]).nombre)}</span></div></li>`).join("")+`</ul>`;

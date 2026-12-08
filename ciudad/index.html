@@ -225,75 +225,14 @@ let TEL = {};   // lo rellena Supabase
 const telDe=(v,h)=>TEL[v.id+"|"+h.n]||"";
 let VIVIENDAS = [];   // los 50 pisos reales salen de Supabase
 
-const REFORMISTAS = [
-  { nombre:"Manolo Reformas", rango:"Principal", wa:"Manolo reformas" },
-  { nombre:"Elías Reformas", rango:"Segundo", wa:"Elías reformas" },
-  { nombre:"Mohamed Reformas", rango:"Tercero", wa:"Mohamed reformista" }
-];
-const OBRAS = [ // reformista por asignar: en Drive/WhatsApp no consta cuál lleva cada obra
-  { viv:"jarama9", estado:"En obras · dictamen eléctrico", fase:"obra", reformista:"Manolo Reformas" },
-  { viv:"leganes24", estado:"Aprobada 23.000 € · arranque", fase:"obra", reformista:"Manolo Reformas" },
-  { viv:"ciudades88", estado:"Prevista 3/11 · presupuesto Manolo", fase:"preparación", reformista:"Manolo Reformas" },
-  { viv:"extremadura13", estado:"En preparación (baño y pasillo)", fase:"preparación" },
-  { viv:"murcia12", estado:"Remates (puerta de entrada)", fase:"remates" },
-  { viv:"gallego2-2d", estado:"Terminada y alquilada al completo", fase:"hecho" },
-  { viv:"jimenez13", estado:"Terminada y alquilada al completo", fase:"hecho" },
-  { viv:"alpujarras16", estado:"Terminada · 3 de 4 habitaciones alquiladas", fase:"hecho", reformista:"Elías Reformas" },
-  { viv:"guadarrama21", estado:"Terminada y alquilada", fase:"hecho" }
-];
-const OPERACIONES = [ // Cuadro de mando clientes (fase alcanzada)
-  ["Gabriel · Sevilla 2","arras"],["Laura · Mallorca 10","arras"],["David Bergia · Humanes 4","seguimiento reforma"],["David Rodil · Vizcaya 18","seguimiento reforma"],["Blanca · Plaza de la Flor 5","compraventa"],["Natalia · Mónaco 11","compraventa"],["Xavi · Río Toro 5","seguimiento reforma"],["Patricia · Río Segura 2","seguimiento reforma"],["Luismi y Paula · Extremadura 1 / Río Duero 1","arras"],["Gonzalo · Río Duero 20","arras"],["Paula · Barakaldo 5","arras"],["Federico y Mariana · 4 pisos","búsqueda"],["Laura y Jorge · Ciudad Real","propuesta de gestión enviada (4 hab · 50 €/hab)"],["Daniel, Juan, Pablo, Erik","búsqueda / esperando a iniciar"]
-];
-const AGENTES = [
-  { nombre:"Facturación", fuente:"Odoo", estado:"trabajando", tarea:"Facturas mensuales de gestión de habitaciones a propietarios (agente en tu ordenador)", real:true },
-  { nombre:"Recogida de facturas", fuente:"Gmail → Mac", estado:"trabajando", tarea:"Los lunes recoge facturas de tus dos Gmail y las archiva en Escritorio/Facturas", real:true },
-  { nombre:"Rotaciones", fuente:"Drive", estado:"inactivo", tarea:"Previsto: leer ROTACIONES HABITACIONES y encender los semáforos", real:false },
-  { nombre:"Atención WhatsApp", fuente:"WhatsApp", estado:"revision", tarea:"Hoy 24/10: 24 chats revisados y borradores dejados en el cuadro de texto SIN enviar; los apruebas y envías tú. 3 audios de Henndryz pendientes de escuchar", real:true },
-  { nombre:"Agenda de mantenimiento", fuente:"Calendario", estado:"inactivo", tarea:"Previsto: convertir cada tarea del calendario en un vuelo del aeropuerto", real:false },
-  { nombre:"App La Tribu", fuente:"App La Tribu", estado:"inactivo", tarea:"Conectando con Supabase: incidencias, pagos, salidas y limpiezas que los inquilinos registran en la app", real:true },
-  { nombre:"Captación", fuente:"Idealista", estado:"inactivo", tarea:"Previsto: visitas y candidatos para habitaciones libres", real:false }
-];
-const PROGRAMADAS = [
-  { nombre:"Recogida de facturas Gmail → Escritorio/Facturas", cuando:"Lunes", real:true },
-  { nombre:"Actualización automática de la web (anuncios)", cuando:"Miércoles 00:00", real:true },
-  { nombre:"Factura mensual de gestión a propietarios (Odoo)", cuando:"Mensual", real:true },
-  { nombre:"Contadores Mallorca", cuando:"Lun 26 · 10:00–12:00", real:true },
-  { nombre:"Alarma Lozoya – Fuenlabrada", cuando:"Lun 26 · 09:00–13:00", real:true },
-  { nombre:"10 visitas Baleares", cuando:"Lun 26 · 17:00–20:30", real:true }
-];
-// Agenda de hoy (viernes 23), minuto del día → vuelo/furgoneta
-const HOY_TAREAS = [
-  [680,"duero1","Merche: limpieza a fondo de la ducha (Duero 1)"],[800,"segura2","Río Segura: respuesta y plan de limpieza al grupo"],[840,"segura2","Río Segura: propuesta de reunión viernes 30"],[870,"baracaldo5","Baracaldo 5: preaviso de Hugo y Juliana (30/11)"],[900,"mendoza11","Alonso de Mendoza: José quiere la hab de Javi"],[920,"extremadura1","Extremadura 1: alcachofa cambiada por Jon (9,15 €)"],[940,"monaco11","Mónaco 11: techo del baño (Naty)"]
-];
-const WHATSAPP = { sinLeer:6, llamadas:76, archivados:2, borradores:24, convencion:["Inquilino → «Nombre Hab N Calle [nº] [municipio]» (p. ej. «Hillarie Hab 3 Calle Albacete 22 Getafe»)","Propietario → «Nombre Inversor Calle(s)» (p. ej. «Álvaro Inversor Getafe Albacete y Núñez de Balboa»)","Reformista → «Reformista Calle nº» o nombre del reformista","Grupo por inversor con sus pisos: «ALBACETE – NÚÑEZ DE BALBOA – SAN MODESTO – HERRERA ORIA – RIBADAVIA» (inversor + Cristian + tú)","Grupo «Piso» por vivienda"] };
-const EVENTOS = [ // minuto del día; ayer >= 1080
-  { m:680, tipo:"whatsapp", texto:"Merche limpia a fondo la ducha de Río Duero 1 (vídeo antes/después)", ref:"duero1" },
-  { m:780, tipo:"whatsapp", texto:"Río Segura: Sergio detalla menaje roto por los obreros; plan de limpieza enviado al grupo", ref:"segura2" },
-  { m:856, tipo:"whatsapp", texto:"Río Segura: propuesta de reunión viernes 30 a las 18/19 h y reparación corriente de aire sáb 31", ref:"segura2" },
-  { m:870, tipo:"whatsapp", texto:"Baracaldo 5 H3: Hugo y Juliana avisan formalmente salida 30/11", ref:"baracaldo5" },
-  { m:900, tipo:"whatsapp", texto:"Alonso de Mendoza: José (H2) quiere la habitación de Javi cuando salga", ref:"mendoza11" },
-  { m:905, tipo:"whatsapp", texto:"24 borradores de respuesta dejados en WhatsApp, pendientes de tu OK", ref:null },
-  { m:921, tipo:"whatsapp", texto:"Álvaro (Albacete/Balboa) pide acceso beta a la Ciudad Tribu para ver sus pisos", ref:"albacete22" },
-  { m:930, tipo:"whatsapp", texto:"Laura (Mallorca/Leganés 24): tensión con Cristian; propuesta Ciudad Real preparada", ref:"leganes24" },
-  { m:600, tipo:"calendario", texto:"Visita a Plaza Río Gallego 2 (Yennyfer)", ref:"gallego2-2d" },
-  { m:660, tipo:"calendario", texto:"Brunete 6: garantía del ventilador y revisar humedades", ref:"brunete6" },
-  { m:720, tipo:"calendario", texto:"Entrega de camas en Río Gallego 2-2D", ref:"gallego2-2d" },
-  { m:750, tipo:"calendario", texto:"Murcia 12: puerta de entrada y cuerdas de tender", ref:"murcia12" },
-  { m:840, tipo:"calendario", texto:"Silla para Hillarie (Albacete 22, H3)", ref:"albacete22" },
-  { m:930, tipo:"calendario", texto:"Enchufe en Baleares 4, H2", ref:"baleares4" },
-  { m:990, tipo:"calendario", texto:"Fuga en fregadero de Río Lozoya 10 bajo", ref:"lozoya10-b" },
-  { m:1080, tipo:"calendario", texto:"Ducha de Manzanares: cambiar la goma", ref:"manzanares20" },
-  { m:1438, tipo:"drive", texto:"Ayer: ROTACIONES HABITACIONES actualizada (22 oct)", ref:null },
-  { m:1430, tipo:"drive", texto:"Ayer: Revisión de calefacción de 54 viviendas · 13 sin calefacción", ref:null },
-  { m:1300, tipo:"rotacion", texto:"Río Toro 5: publicar H3 (Antoni se queda la H2)", ref:"toro5" },
-  { m:1250, tipo:"rotacion", texto:"Alonso de Mendoza 11 H4: Javier sale a final de mes (550 €)", ref:"mendoza11" },
-  { m:1200, tipo:"rotacion", texto:"Polvoranca 6 H3: Ivanna sale, Gilber entra el 01/11", ref:"polvoranca6" },
-  { m:1150, tipo:"calendario", texto:"Ayer: 4 visitas en Plaza Río Gallego 2 (Jesús, Michelle, Yenesis, Serhii)", ref:"gallego2-2d" },
-  { m:1100, tipo:"calendario", texto:"Ayer: Electrodepot en Alpujarras 16", ref:"alpujarras16" },
-  { m:1090, tipo:"whatsapp", texto:"Ayer: WhatsApp con 47 chats sin leer · hoy quedan 6", ref:null }
-];
-
-
+const REFORMISTAS = [];   // la foto de octubre no viaja en el HTML publico
+const OBRAS = [];   // la foto de octubre no viaja en el HTML publico
+const OPERACIONES = [];   // la foto de octubre no viaja en el HTML publico
+const AGENTES = [];   // la foto de octubre no viaja en el HTML publico
+const PROGRAMADAS = [];   // la foto de octubre no viaja en el HTML publico
+const HOY_TAREAS = [];   // la foto de octubre no viaja en el HTML publico
+const WHATSAPP = { sinLeer:0, llamadas:0, archivados:0, borradores:0, convencion:[] };   // la foto de octubre no viaja en el HTML publico
+const EVENTOS = [];   // la foto de octubre no viaja en el HTML publico
 /* ---------- PUESTA AL DÍA (campaña WhatsApp oct–nov 2026) + reparto legal ---------- */
 let INCIDENCIAS = [];   // las averias salen de Supabase (tabla averias)
 const RESP_BASE = {"P": "Art. 21.1 LAU: el arrendador conserva la vivienda habitable, salvo deterioro imputable al inquilino", "ID": "Art. 21.4 LAU: las pequeñas reparaciones por el desgaste del uso ordinario son del arrendatario", "IM": "Arts. 1563-1564 CC: el arrendatario responde del deterioro causado por él o por los que conviven", "O": "Art. 22 LAU: mejoras/equipamiento no obligatorios; los decide y paga el propietario si quiere", "C": "Art. 10 LPH: elementos comunes a cargo de la comunidad", "CV": "Art. 1555.2 CC: uso diligente; limpieza y convivencia corresponden a los ocupantes", "G": "Gestión contractual (no es reparación)", "M": "Ver detalle: cada partida a quien corresponda según arts. 21.1 / 21.4 LAU", "?": "Falta información"};
@@ -395,10 +334,7 @@ function renderKpis(){
     ["Paga propietario", INCIDENCIAS.filter(x=>x.rcod==="P").length, "bad"],
     ["Mixtas / opcionales", INCIDENCIAS.filter(x=>x.rcod==="M"||x.rcod==="O").length, ""],
     ["En obras", obras, "obra"],
-    ["Tareas hoy", HOY_TAREAS.length, ""],
     ["Sin calefacción", sinCalef, "warn"],
-    ["WhatsApp sin leer", WHATSAPP.sinLeer, "warn"],
-    ["Borradores por aprobar", WHATSAPP.borradores, "bad"],
     ["Incidencias en la app", (window.APP||{}).incidencias||0, ((window.APP||{}).incidencias?"bad":"ok")],
     ["Pagos por confirmar", (window.APP||{}).pagos||0, ((window.APP||{}).pagos?"warn":"ok")]
   ];
@@ -539,6 +475,8 @@ function montarDatos(d){
   }
 
   /* lo que llega de la app de inquilinos: incidencias abiertas y pagos sin confirmar */
+  window.APP = { incidencias: d.incs.filter(i => i.status !== 'resolved').length,
+                 pagos:       d.pagos.filter(p => p.status === 'pending').length };
   window.APP_LA_TRIBU = {
     incidencias: d.incs.filter(i => i.status !== 'resolved').map(i => ({
       id:i.id, viv:slugDe[i.property_id]||'', hab:i.room_number?'H'+i.room_number:'',
