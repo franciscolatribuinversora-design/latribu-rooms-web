@@ -765,47 +765,9 @@ updateSun(); resize(); requestAnimationFrame(frame);
 })();
 
 
-/* ---------- Enlace con la app La Tribu (Supabase): incidencias, pagos, salidas y limpiezas en directo ---------- */
-const SB_URL = "https://pgespotdizesrmumsgwg.supabase.co";
-const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnZXNwb3RkaXplc3JtdW1zZ3dnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzMTY2MTQsImV4cCI6MjA5OTg5MjYxNH0.Z9xnMe9EF_I5CKEJitbX_H1GjbA_fKQzHJ8kP8iMh7I";
-// property_id (primeros 8 caracteres) → edificio de la ciudad
-const PROP_MAP = { ad763856:"extremadura1", "8b902586":"ciudades78", "8c81c7a5":"valencia20", "702920ed":"humanes4", a955dab8:"albacete22", b1de064a:"mendoza11", "42f78dd6":"andalucia3", "730451bb":"balboa56", b415c08b:"galicia3", "999f6610":"castilla24", "7e279ffe":"mallorca10", "5d889813":"monaco11", "3211a04d":"polvoranca6", b1b69ab1:"sevilla2", e19cc578:"navalmoral27", a757062f:"baracaldo5", d6d1c3df:"vaca12", "9870d49c":"sanmodesto6", "730afc84":"herreraoria124", "30e6db2c":"navarra12", "5fc2c02d":"baleares4", d5d519bb:"genil1", f5094594:"brunete6", "7c8417e3":"garellano11", ac07dd84:"duero1", "4b650fbd":"faraon9", "ec3fee11":"alpujarras16", "d38b1a73":"isidro3", "0178344e":"isidro8", "45441476":"jimenez13", "c41c3909":"murcia12", "b8d0af1b":"gallego2-2d", "10894a89":"gallego2-4d", "c750e11e":"ribadavia16", "92b7544d":"alberche11", "b7968b20":"duero20", "34452ba4":"duero67", "37f8102b":"guadarrama21", "34afcda3":"jarama1", "f6970ed0":"lozoya10-2", "2fbd49cf":"lozoya10-b", "d83da9f0":"manzanares20", "bee46d08":"manzanares33", "258a80d9":"segura2", "4902caba":"toro5", "3c24911a":"toro6", "4e0ee2f1":"turia16", "478704bb":"sanmario55", "790cba36":"titulcia18", "25f71ded":"velezmalaga19" };
-const APP = { incidencias:0, pagos:0, salidas:0, limpiezas:0, ultimo:null, ok:false };
-window.APP = APP;
-(function appLink(){
-  if(!SB_KEY || SB_KEY.startsWith("__")) return;
-  const fmt = d => d.toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  const minuteOf = d => { const p=new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d); return (+p.find(x=>x.type==="hour").value)*60 + (+p.find(x=>x.type==="minute").value); };
-  const isToday = d => { const a=new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid"}).format(d), b=new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid"}).format(new Date()); return a===b; };
-  async function poll(){
-    try{
-      const r = await fetch(SB_URL+"/rest/v1/ciudad_estado?select=*&order=fecha.desc&limit=400", { headers:{ apikey:SB_KEY, Authorization:"Bearer "+SB_KEY } });
-      if(!r.ok) throw new Error("HTTP "+r.status);
-      apply(await r.json()); APP.ok=true;
-    }catch(e){ APP.ok=false; }
-    setTimeout(poll, 20000);
-  }
-  function apply(rows){
-    // restaurar base
-    VIVIENDAS.forEach(v=>v.habs.forEach(h=>{ if(h._base){ h.estado=h._base.estado; h.nota=h._base.nota; } else h._base={estado:h.estado,nota:h.nota}; }));
-    let inc=0,pag=0,sal=0,lim=0; const evs=[];
-    for(const row of rows){
-      const vid = PROP_MAP[String(row.property_id||"").slice(0,8)]; const v = vid && viv(vid); if(!v) continue;
-      const hab = v.habs.find(h=>h.n==="H"+row.room_number); const when = row.fecha? new Date(row.fecha) : null; const corto = v.nombre.replace(/^(C\/|Av\. de las|Av\.|Travesía|Plaza)\s*/,"").replace(/,.*$/,"");
-      if(row.tipo==="incidencia"){ if(row.status!=="resuelto" && row.status!=="resolved"){ inc++; if(hab){ hab.estado="incidencia"; hab.nota=`App: ${row.subtipo||"incidencia"}${row.texto?" · "+row.texto:""}${row.con_foto?" 📷":""}`; } evs.push({m:when&&isToday(when)?minuteOf(when):0, tipo:"app", texto:`App · ${corto} H${row.room_number}: ${row.subtipo||"incidencia"}${row.texto?" · "+row.texto:""}`, ref:vid, when}); } }
-      else if(row.tipo==="pago"){ if(row.status==="pendiente"||row.status==="pending"){ pag++; if(hab && hab.estado!=="incidencia"){ hab.nota=(hab.nota?hab.nota+" · ":"")+`App: pago ${row.subtipo||""} notificado (${row.texto||""} €), pendiente de confirmar`; } evs.push({m:when&&isToday(when)?minuteOf(when):0, tipo:"app", texto:`App · ${corto} H${row.room_number}: pago de ${row.subtipo||""} notificado, pendiente de confirmar`, ref:vid, when}); } }
-      else if(row.tipo==="salida"){ sal++; if(hab && hab.estado!=="incidencia"){ hab.estado="salida"; hab.nota=`App: aviso de salida ${row.subtipo||""}${row.texto?" · "+row.texto:""}`; } evs.push({m:when&&isToday(when)?minuteOf(when):0, tipo:"app", texto:`App · ${corto} H${row.room_number}: avisa salida ${row.subtipo||""}`, ref:vid, when}); }
-      else if(row.tipo==="limpieza"){ if(row.status==="programado"||row.status==="scheduled"){ lim++; evs.push({m:when&&isToday(when)?minuteOf(when):0, tipo:"app", texto:`App · ${corto} H${row.room_number}: limpieza a domicilio programada ${row.subtipo||""}`, ref:vid, when}); } }
-    }
-    APP.incidencias=inc; APP.pagos=pag; APP.salidas=sal; APP.limpiezas=lim; APP.ultimo=new Date();
-    // eventos: sustituir los de tipo app
-    for(let i=EVENTOS.length-1;i>=0;i--) if(EVENTOS[i].tipo==="app") EVENTOS.splice(i,1);
-    evs.sort((a,b)=>(b.when||0)-(a.when||0)).slice(0,12).forEach(e=>EVENTOS.push({m:e.m, tipo:"app", texto:e.texto+(e.when&&!isToday(e.when)?` (${fmt(e.when)})`:""), ref:e.ref}));
-    const ag=AGENTES.find(a=>a.fuente==="App La Tribu"); if(ag){ ag.estado = inc||pag ? "necesita" : "trabajando"; ag.tarea=`Leyendo la app cada 20 s · ${inc} incidencias abiertas · ${pag} pagos por confirmar · ${sal} salidas avisadas · ${lim} limpiezas programadas`; }
-    renderKpis(); if(typeof rebuildCity==="function") rebuildCity(); if(typeof showTick==="function") showTick(); if(selected&&typeof openPanel==="function") openPanel(selected);
-  }
-  poll();
-})();
+/* El enlace con la app lo hace el cargador de index.html, con la sesion de
+   quien mira. Aqui habia un sondeo anonimo cada 20 s que repintaba el panel
+   y ponia los contadores a cero: quitado. window.APP lo pone el cargador. */
 
 
 /* Puerta para el cargador, que vive fuera de este modulo: rebuildCity y selected
