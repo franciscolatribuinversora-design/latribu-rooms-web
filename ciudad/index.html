@@ -283,12 +283,14 @@ flagIncidencias();
 const EST_LABEL={pendiente:'Pendiente',programada:'Programada',encurso:'En curso',hecha:'Hecha',resuelta:'Resuelta',descartada:'Descartada'};
 const incDe = id => INCIDENCIAS.filter(x=>x.viv===id);
 const EST_OPTS={pendiente:'Pendiente',programada:'Programada',encurso:'En curso',hecha:'Hecha',descartada:'Descartada'};
-const incCtl = x => window.DB ? `<div class="ctl" data-inc="${esc(x.id)}"><select data-f="estado" aria-label="Estado">${Object.entries(EST_OPTS).map(([k,l])=>`<option value="${k}" ${k===(x.estado||'pendiente')?'selected':''}>${l}</option>`).join('')}</select><input type="date" data-f="fecha" value="${esc((x.fecha||'').slice(0,10))}" aria-label="Fecha prevista"><input type="time" data-f="hora" value="${esc(x.hora||'')}" aria-label="Hora"><input type="text" data-f="nota" value="${esc(x.nota||'')}" placeholder="Nota" aria-label="Nota">${x.avisar==='Sí'?`<label class="ck"><input type="checkbox" data-f="autorizado" ${x.autorizado?'checked':''}> Propietario OK</label>`:''}<button class="btn primary" data-save="${esc(x.id)}">Guardar</button>${window.MCP?`<button class="btn" data-cal="${esc(x.id)}" title="Crea la cita en el calendario de La Tribu con la fecha y hora de arriba">📅 Al calendario</button>`:''}${x.calLink?`<a class="meta" href="${esc(x.calLink)}" target="_blank" rel="noopener">ver cita</a>`:''}</div>` : '';
+const incCtl = x => window.guardarAveria ? `<div class="ctl" data-inc="${esc(x.id)}"><select data-f="estado" aria-label="Estado">${Object.entries(EST_OPTS).map(([k,l])=>`<option value="${k}" ${k===(x.estado||'pendiente')?'selected':''}>${l}</option>`).join('')}</select><input type="date" data-f="fecha" value="${esc((x.fecha||'').slice(0,10))}" aria-label="Fecha prevista"><input type="text" data-f="nota" value="${esc(x.nota||'')}" placeholder="Nota" aria-label="Nota">${x.avisar==='Sí'?`<label class="ck"><input type="checkbox" data-f="autorizado" ${x.autorizado?'checked':''}> Propietario OK</label>`:''}<button class="btn primary" data-save="${esc(x.id)}">Guardar</button>${window.MCP?`<button class="btn" data-cal="${esc(x.id)}" title="Crea la cita en el calendario de La Tribu con la fecha y hora de arriba">📅 Al calendario</button>`:''}${x.calLink?`<a class="meta" href="${esc(x.calLink)}" target="_blank" rel="noopener">ver cita</a>`:''}</div>` : '';
 async function saveInc(id, card){
-  const x=INCIDENCIAS.find(i=>i.id===id); if(!x||!window.DB) return;
-  const body={ estado:card.querySelector('[data-f=estado]').value, fecha:card.querySelector('[data-f=fecha]').value, hora:card.querySelector('[data-f=hora]').value, nota:card.querySelector('[data-f=nota]').value, at:new Date().toISOString(), por:'3d' }; const ck=card.querySelector('[data-f=autorizado]'); if(ck) body.autorizado=ck.checked;
-  try{ await DB.doc('incidencias/'+id).update(body); Object.assign(x, body); toast('Guardado'); flagIncidencias(); renderKpis(); if(typeof rebuildCity==='function') rebuildCity(); if(selected) openPanel(selected); }
-  catch(e){ toast(e&&e.code==='invalid_argument' ? 'No tienes permiso de edición (pide acceso de editor)' : 'No se pudo guardar, inténtalo de nuevo'); }
+  const x=INCIDENCIAS.find(i=>i.id===id); if(!x||!window.guardarAveria) return;
+  await window.guardarAveria(id, {
+    estado: card.querySelector('[data-f=estado]').value,
+    fecha:  card.querySelector('[data-f=fecha]').value,
+    nota:   card.querySelector('[data-f=nota]').value
+  }, card);
 }
 window.MANUAL=null;
 const CAL_ID="francisco.latribuinversora@gmail.com";
@@ -515,6 +517,9 @@ function montarDatos(d){
       desc:a.descripcion||'', cat:a.categoria||'', urg:a.urgencia||'media',
       quien:a.lo_hace||'', coste:a.coste||'', avisar:'', disp:'',
       nota:a.nota||'', estado:a.estado||'pendiente',
+      /* sin esto el panel abriria con la fecha en blanco y al pulsar Guardar
+         borraria la fecha prevista que ya hubiera en Supabase */
+      fecha:a.fecha_prevista||'', hora:'',
       rcod:a.paga||'?', resp:a.paga_texto||'', rdet:''
     });
   }
@@ -619,6 +624,50 @@ window.guardarCargo = async function(id, quien, caja){
     if (t) t.textContent = 'Paga: ' + CARGO_OPTS[quien];
   }
   avisoFlotante('Paga: ' + CARGO_OPTS[quien]);
+};
+
+/* El estado de una averia. Es cosa interna de gestion: la tabla public.averias no
+   la ve nadie mas y no dispara ningun aviso, asi que marcar algo como hecho aqui no
+   le suena el movil a nadie. (Las incidencias que reporta el inquilino desde la app
+   son otra tabla y ahi si hay push, por eso ahi no se toca el estado desde la web.) */
+const EST_TEXTO = { pendiente:'Pendiente', programada:'Programada', encurso:'En curso',
+                    hecha:'Hecha', descartada:'Descartada' };
+
+window.guardarAveria = async function(id, cambios, caja){
+  const x = INCIDENCIAS.find(i => i.id === id);
+  if (!x) return;
+  if (!EST_TEXTO[cambios.estado]){ avisoFlotante('Ese estado no existe.'); return; }
+
+  const fila = {
+    estado:         cambios.estado,
+    fecha_prevista: cambios.fecha || null,
+    nota:           cambios.nota || '',
+    updated_at:     new Date().toISOString()
+  };
+  if (yo) fila.updated_by = yo;
+
+  const boton = caja && caja.querySelector('[data-save]');
+  const antes = boton && boton.textContent;
+  if (boton){ boton.disabled = true; boton.textContent = 'Guardando…'; }
+
+  /* Igual que en guardarPaga: un UPDATE que la RLS rechaza no da error, devuelve
+     cero filas. Sin pedir la fila de vuelta la ciudad diria "guardado" en falso. */
+  const { data, error } = await sb.from('averias').update(fila).eq('id', id).select('id');
+
+  if (boton){ boton.disabled = false; boton.textContent = antes || 'Guardar'; }
+  if (error){ avisoFlotante('No se ha guardado: ' + error.message); return; }
+  if (!data || !data.length){
+    avisoFlotante('No se ha guardado: tu cuenta no puede cambiar esta avería.');
+    return;
+  }
+
+  x.estado = fila.estado;
+  x.fecha  = fila.fecha_prevista || '';
+  x.nota   = fila.nota;
+  if (typeof flagIncidencias === 'function') flagIncidencias();
+  renderKpis();
+  if (window.repintarCiudad) window.repintarCiudad();
+  avisoFlotante('Guardado · ' + EST_TEXTO[fila.estado]);
 };
 
 sb.auth.getSession().then(({ data:{ session } }) => { if (session) arrancar(); });

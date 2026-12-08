@@ -805,3 +805,11 @@ window.APP = APP;
   poll();
 })();
 
+
+/* Puerta para el cargador, que vive fuera de este modulo: rebuildCity y selected
+   son de aqui, asi que sin esto no podria repintar la ciudad tras guardar. */
+window.repintarCiudad = function(){
+  try{ rebuildCity(); }catch(e){ console.warn('no he podido repintar la ciudad:', e); }
+  try{ if(selected) openPanel(selected); }catch(e){}
+};
+
