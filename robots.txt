@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /ciudad/
 
 Sitemap: https://latriburooms.es/sitemap.xml

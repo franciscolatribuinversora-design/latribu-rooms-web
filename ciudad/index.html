@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Ciudad Tribu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3ede4; --bg2:#e9e1d4; --fg:#1f1d1b; --mute:#6b625a; --line:#d8cfc2; --card:#fbf8f3;
+  --accent:#b8562f; --ok:#2f9460; --warn:#d9a21b; --bad:#c9412f; --idle:#9a9188;
+  --sky:#0e1826; --wall1:#eee7db; --wall2:#d4c9b8; --roof:#f6f1e8;
+  --fd:"Fraunces",Georgia,serif; --fb:"Inter",system-ui,sans-serif; --fm:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121520; --bg2:#1a1e2b; --fg:#efe8df; --mute:#9aa2b0; --line:#2b3140; --card:#1b2030;
+  --accent:#e0794f; --ok:#4fc27b; --warn:#f0bb3a; --bad:#ef6a55; --idle:#5b6270;
+  --wall1:#3f4860; --wall2:#2d3449; --roof:#4d5670; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--fb);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit}
+
+/* ---------- acceso ---------- */
+#acceso{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:50;padding:20px}
+.caja{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 24px 50px -30px rgba(0,0,0,.4)}
+.caja h1{font-family:var(--fd);font-weight:700;font-size:26px;margin:0 0 4px;letter-spacing:-.02em}
+.caja p.sub{color:var(--mute);margin:0 0 20px;font-size:13px}
+label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:0 0 5px}
+.campo{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);margin-bottom:13px}
+.campo:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn{background:var(--accent);color:#fff;border-radius:10px;padding:11px;width:100%;font-weight:600;text-align:center}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.sec{background:transparent;border:1px solid var(--line);color:var(--fg);font-weight:500}
+.aviso{font-size:12.5px;border-radius:9px;padding:9px 11px;margin-bottom:13px;display:none}
+.aviso.err{display:block;background:rgba(201,65,47,.12);color:var(--bad);border:1px solid rgba(201,65,47,.3)}
+.aviso.info{display:block;background:rgba(47,148,96,.12);color:var(--ok);border:1px solid rgba(47,148,96,.3)}
+.pie{margin-top:16px;font-size:11.5px;color:var(--mute);line-height:1.5;border-top:1px solid var(--line);padding-top:13px}
+
+/* ---------- estructura ---------- */
+#app{display:none;height:100%;grid-template-rows:auto 1fr}
+.top{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.marca{display:flex;align-items:baseline;gap:9px;min-width:0}
+.marca h1{font-family:var(--fd);font-weight:700;font-size:19px;margin:0;letter-spacing:-.01em}
+.marca small{color:var(--mute);font-size:11.5px}
+.kpis{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.kpi{padding-left:11px;border-left:1px solid var(--line);min-width:0}
+.kpi b{display:block;font-family:var(--fm);font-size:16px;line-height:1.1;font-weight:500}
+.kpi span{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);white-space:nowrap}
+.kpi.bad b{color:var(--bad)} .kpi.warn b{color:var(--warn)} .kpi.ok b{color:var(--ok)}
+.topbtns{display:flex;gap:7px}
+.mini{border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:12.5px;background:var(--bg)}
+.mini:hover{border-color:var(--accent);color:var(--accent)}
+
+.cuerpo{display:grid;grid-template-columns:1fr;overflow:hidden;min-height:0}
+@media(min-width:900px){.cuerpo{grid-template-columns:1fr 390px}}
+.ciudad{overflow:auto;padding:20px 16px 60px;background:linear-gradient(180deg,var(--bg2),var(--bg))}
+.distrito{margin-bottom:26px}
+.distrito h2{font-family:var(--fd);font-size:17px;font-weight:700;margin:0 0 3px;letter-spacing:-.01em}
+.distrito .dsub{color:var(--mute);font-size:11.5px;margin:0 0 14px;font-family:var(--fm)}
+.manzana{display:flex;flex-wrap:wrap;gap:26px 22px;align-items:flex-end}
+
+/* edificio isométrico */
+.edif{position:relative;cursor:pointer;width:74px;transition:transform .18s;background:none;padding:0;text-align:center}
+.edif:hover{transform:translateY(-5px)}
+.edif:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-radius:6px}
+.torre{position:relative;width:54px;margin:0 auto;transform-style:preserve-3d}
+.piso{height:13px;border-left:1px solid rgba(0,0,0,.08);border-right:1px solid rgba(0,0,0,.14);background:linear-gradient(90deg,var(--wall1) 0 62%,var(--wall2) 62% 100%);position:relative}
+.piso::after{content:"";position:absolute;inset:3px 7px 3px 6px;background:rgba(120,150,170,.3);border-radius:1px}
+.tejado{height:11px;background:var(--roof);transform:skewX(-45deg);width:54px;margin-left:5px;border:1px solid rgba(0,0,0,.1);border-bottom:0}
+.base{height:7px;background:rgba(0,0,0,.1);border-radius:0 0 4px 4px}
+.faro{position:absolute;top:-13px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.faro.ok{background:var(--ok)} .faro.bad{background:var(--bad);animation:lat 1.6s infinite} .faro.warn{background:var(--warn)}
+@keyframes lat{50%{opacity:.35}}
+.eti{font-size:10px;color:var(--mute);margin-top:6px;line-height:1.25;word-break:break-word;font-family:var(--fm)}
+.edif.sel .torre{filter:drop-shadow(0 0 0 2px var(--accent))}
+.edif.sel .eti{color:var(--accent);font-weight:600}
+
+/* panel */
+.panel{border-left:1px solid var(--line);background:var(--card);overflow:auto;padding:18px 16px 50px}
+@media(max-width:899px){.panel{border-left:0;border-top:1px solid var(--line);max-height:60vh}}
+.panel h3{font-family:var(--fd);font-size:19px;margin:0 0 2px;letter-spacing:-.01em}
+.panel .dir{color:var(--mute);font-size:12px;margin:0 0 15px;font-family:var(--fm)}
+.vacio{color:var(--mute);font-size:13px;text-align:center;padding:50px 10px}
+.sec{margin-top:19px}
+.sec h4{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 9px;font-weight:600}
+.item{border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px;background:var(--bg)}
+.item .cab{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}
+.item .tipo{font-weight:600;font-size:13px}
+.item .fecha{margin-left:auto;font-size:10.5px;color:var(--mute);font-family:var(--fm)}
+.item .txt{font-size:12.5px;color:var(--fg)}
+.item .meta{font-size:11px;color:var(--mute);margin-top:3px}
+.chip{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:99px}
+.chip.bad{background:rgba(201,65,47,.14);color:var(--bad)}
+.chip.warn{background:rgba(217,162,27,.16);color:var(--warn)}
+.chip.ok{background:rgba(47,148,96,.14);color:var(--ok)}
+.acc{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.acc button{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;background:var(--card)}
+.acc button:hover{border-color:var(--accent);color:var(--accent)}
+.acc button.prim{background:var(--accent);color:#fff;border-color:var(--accent)}
+.acc button:disabled{opacity:.5;cursor:default}
+textarea.campo{min-height:62px;resize:vertical;margin-bottom:8px}
+.hab{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:0 5px 5px 0;font-size:12px;background:var(--bg)}
+.hab i{width:7px;height:7px;border-radius:50%;background:var(--idle);display:inline-block}
+.hab i.lleno{background:var(--ok)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(90px);background:var(--fg);color:var(--bg);padding:10px 17px;border-radius:99px;font-size:13px;font-weight:500;transition:transform .25s;z-index:60;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+#toast.ver{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div id="acceso">
+  <form class="caja" id="formLogin">
+    <h1>Ciudad Tribu</h1>
+    <p class="sub">Herramienta interna de gestión. Entra con tu cuenta de la app.</p>
+    <div class="aviso" id="avisoLogin"></div>
+    <label for="email">Correo</label>
+    <input class="campo" type="email" id="email" autocomplete="username" required>
+    <label for="pass">Contraseña</label>
+    <input class="campo" type="password" id="pass" autocomplete="current-password" required>
+    <button class="btn" id="btnEntrar" type="submit">Entrar</button>
+    <div style="text-align:center;margin:12px 0 2px;font-size:11.5px;color:var(--mute)">o, si no recuerdas la contraseña</div>
+    <button class="btn sec" id="btnPedirCodigo" type="button">Enviarme un código al correo</button>
+    <div id="zonaCodigo" style="display:none;margin-top:13px">
+      <label for="codigo">Código recibido</label>
+      <input class="campo" id="codigo" inputmode="numeric" autocomplete="one-time-code" placeholder="6 dígitos">
+      <button class="btn" id="btnValidar" type="button">Validar código</button>
+    </div>
+    <p class="pie">Esta página no guarda ningún dato: todo lo lee y lo escribe en la base de datos de la app, con tus permisos. Sin iniciar sesión no muestra absolutamente nada.</p>
+  </form>
+</div>
+
+<div id="app">
+  <header class="top">
+    <div class="marca"><h1>Ciudad Tribu</h1><small id="quien"></small></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="topbtns">
+      <button class="mini" id="btnRecargar">Actualizar</button>
+      <button class="mini" id="btnSalir">Salir</button>
+    </div>
+  </header>
+  <div class="cuerpo">
+    <main class="ciudad" id="ciudad"></main>
+    <aside class="panel" id="panel"><div class="vacio">Pulsa un edificio para ver lo que pasa dentro.</div></aside>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const URL_SB = 'https://pgespotdizesrmumsgwg.supabase.co';
+const KEY_SB = 'sb_publishable_jLt31sR7Of8QZfd9hEyJDw_TUJD6RSM';
+const sb = createClient(URL_SB, KEY_SB);
+
+const $ = s => document.querySelector(s);
+let DATOS = { pisos: [], perfiles: [], incidencias: [], pagos: [] };
+let SEL = null;
+
+function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.add('ver'); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove('ver'),2600); }
+function aviso(txt, clase){ const a=$('#avisoLogin'); a.textContent=txt; a.className='aviso '+(clase||'err'); }
+function fecha(f){ if(!f) return ''; const d=new Date(f); return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'2-digit'}); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------------- acceso ---------------- */
+$('#formLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b=$('#btnEntrar'); b.disabled=true; b.textContent='Entrando…';
+  aviso('','');
+  const { error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#pass').value });
+  b.disabled=false; b.textContent='Entrar';
+  if (error) { aviso(error.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos.' : error.message); return; }
+  arrancar();
+});
+
+$('#btnPedirCodigo').addEventListener('click', async () => {
+  const email = $('#email').value.trim();
+  if (!email) { aviso('Escribe primero tu correo.'); $('#email').focus(); return; }
+  const b = $('#btnPedirCodigo'); b.disabled = true; b.textContent = 'Enviando…';
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+  b.disabled = false; b.textContent = 'Enviarme un código al correo';
+  if (error) { aviso(error.message); return; }
+  $('#zonaCodigo').style.display = 'block';
+  $('#codigo').focus();
+  aviso('Código enviado a ' + email + '. Mira el correo (y la carpeta de spam).', 'info');
+});
+
+$('#btnValidar').addEventListener('click', async () => {
+  const email = $('#email').value.trim();
+  const token = ($('#codigo').value || '').replace(/\s/g,'');
+  if (!token) { $('#codigo').focus(); return; }
+  const b = $('#btnValidar'); b.disabled = true; b.textContent = 'Comprobando…';
+  const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+  b.disabled = false; b.textContent = 'Validar código';
+  if (error) { aviso('Ese código no vale: ' + error.message); return; }
+  arrancar();
+});
+
+$('#codigo') && $('#codigo').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnValidar').click(); });
+
+$('#btnSalir').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+$('#btnRecargar').addEventListener('click', () => cargar(true));
+
+async function esGestion(){
+  const r = await sb.rpc('is_gestion');
+  if (!r.error && typeof r.data === 'boolean') return r.data;
+  const c = await sb.from('properties').select('id', { count:'exact', head:true });
+  return (c.count || 0) > 20;
+}
+
+async function arrancar(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) return;
+  if (!(await esGestion())) {
+    await sb.auth.signOut();
+    aviso('Esa cuenta no es de gestión. La Ciudad es solo para el equipo.');
+    return;
+  }
+  $('#quien').textContent = session.user.email;
+  $('#acceso').style.display='none';
+  $('#app').style.display='grid';
+  cargar();
+}
+
+/* ---------------- datos ---------------- */
+async function cargar(manual){
+  const [pisos, perfiles, incidencias, pagos] = await Promise.all([
+    sb.from('properties').select('id,location,city,street,street_number,floor_door,rooms').eq('is_demo', false).order('city').order('location'),
+    sb.from('profiles').select('id,name,room_number,property_id,role').eq('role','tenant'),
+    sb.from('incidents').select('id,property_id,room_number,type,description,status,created_at,staff_update,staff_update_at').order('created_at',{ascending:false}),
+    sb.from('payments').select('id,property_id,room_number,month,amount,status,notified_at').order('notified_at',{ascending:false})
+  ]);
+  for (const r of [pisos, perfiles, incidencias, pagos]) if (r.error) { toast('Error: '+r.error.message); return; }
+  // Solo pisos reales: las incidencias y los pagos de los pisos de prueba no cuentan.
+  const reales = new Set((pisos.data||[]).map(p=>p.id));
+  DATOS = {
+    pisos: pisos.data,
+    perfiles: (perfiles.data||[]).filter(x=>reales.has(x.property_id)),
+    incidencias: (incidencias.data||[]).filter(x=>reales.has(x.property_id)),
+    pagos: (pagos.data||[]).filter(x=>reales.has(x.property_id))
+  };
+  pintarCiudad(); pintarKpis();
+  if (SEL) abrir(SEL);
+  if (manual) toast('Actualizado');
+}
+
+const abiertas = id => DATOS.incidencias.filter(i => i.property_id===id && i.status!=='resolved');
+const pendientes = id => DATOS.pagos.filter(p => p.property_id===id && p.status==='pending');
+
+function pintarKpis(){
+  const inc = DATOS.incidencias.filter(i=>i.status!=='resolved').length;
+  const pag = DATOS.pagos.filter(p=>p.status==='pending').length;
+  const habs = DATOS.pisos.reduce((a,p)=>a+(p.rooms||0),0);
+  $('#kpis').innerHTML =
+    '<div class="kpi"><b>'+DATOS.pisos.length+'</b><span>pisos</span></div>'+
+    '<div class="kpi"><b>'+habs+'</b><span>habitaciones</span></div>'+
+    '<div class="kpi '+(inc?'bad':'ok')+'"><b>'+inc+'</b><span>incidencias abiertas</span></div>'+
+    '<div class="kpi '+(pag?'warn':'ok')+'"><b>'+pag+'</b><span>pagos pendientes</span></div>';
+}
+
+function pintarCiudad(){
+  const porCiudad = {};
+  for (const p of DATOS.pisos) (porCiudad[p.city || 'Sin ciudad'] ||= []).push(p);
+  let html='';
+  for (const ciudad of Object.keys(porCiudad).sort()){
+    const lista = porCiudad[ciudad];
+    const inc = lista.reduce((a,p)=>a+abiertas(p.id).length,0);
+    const pag = lista.reduce((a,p)=>a+pendientes(p.id).length,0);
+    html += '<section class="distrito"><h2>'+esc(ciudad)+'</h2><p class="dsub">'+lista.length+' pisos · '+
+            lista.reduce((a,p)=>a+(p.rooms||0),0)+' habitaciones'+
+            (inc?' · '+inc+' incidencias':'')+(pag?' · '+pag+' pagos pendientes':'')+'</p><div class="manzana">';
+    for (const p of lista){
+      const nInc = abiertas(p.id).length, nPag = pendientes(p.id).length;
+      const estado = nInc ? 'bad' : (nPag ? 'warn' : 'ok');
+      const plantas = Math.max(2, Math.min(p.rooms||3, 6));
+      html += '<button class="edif'+(SEL===p.id?' sel':'')+'" data-id="'+p.id+'" title="'+esc(p.location)+'">'+
+              '<div class="torre"><div class="faro '+estado+'"></div><div class="tejado"></div>'+
+              '<div class="pisos">'+'<div class="piso"></div>'.repeat(plantas)+'</div><div class="base"></div></div>'+
+              '<div class="eti">'+esc((p.street||p.location||'').slice(0,18))+'<br>'+esc(p.street_number||'')+'</div></button>';
+    }
+    html += '</div></section>';
+  }
+  $('#ciudad').innerHTML = html;
+  $('#ciudad').querySelectorAll('.edif').forEach(b => b.addEventListener('click', ()=>abrir(b.dataset.id)));
+}
+
+/* ---------------- panel ---------------- */
+function abrir(id){
+  SEL = id;
+  $('#ciudad').querySelectorAll('.edif').forEach(b=>b.classList.toggle('sel', b.dataset.id===id));
+  const p = DATOS.pisos.find(x=>x.id===id); if(!p) return;
+  const inq = DATOS.perfiles.filter(x=>x.property_id===id);
+  const inc = DATOS.incidencias.filter(i=>i.property_id===id);
+  const abis = inc.filter(i=>i.status!=='resolved');
+  const pags = DATOS.pagos.filter(x=>x.property_id===id);
+  const pend = pags.filter(x=>x.status==='pending');
+
+  let h = '<h3>'+esc(p.street||p.location)+' '+esc(p.street_number||'')+'</h3>'+
+          '<p class="dir">'+esc(p.floor_door||'')+(p.floor_door?' · ':'')+esc(p.city||'')+' · '+(p.rooms||0)+' habitaciones</p>';
+
+  h += '<div class="sec"><h4>Habitaciones</h4>';
+  for (let n=1; n<=(p.rooms||0); n++){
+    const q = inq.find(x=>x.room_number===n);
+    h += '<span class="hab"><i class="'+(q?'lleno':'')+'"></i>'+n+(q?' · '+esc(q.name):' · sin cuenta en la app')+'</span>';
+  }
+  h += '</div>';
+
+  h += '<div class="sec"><h4>Incidencias abiertas'+(abis.length?' ('+abis.length+')':'')+'</h4>';
+  if (!abis.length) h += '<p class="vacio" style="padding:14px 0">Ninguna abierta. 👌</p>';
+  for (const i of abis){
+    h += '<div class="item"><div class="cab"><span class="tipo">'+esc(i.type)+'</span><span class="chip bad">abierta</span>'+
+         '<span class="fecha">'+fecha(i.created_at)+'</span></div>'+
+         '<div class="txt">'+esc(i.description||'(sin descripción)')+'</div>'+
+         '<div class="meta">Habitación '+(i.room_number||'?')+(i.staff_update?' · último avance: “'+esc(i.staff_update)+'”':' · sin avances todavía')+'</div>'+
+         '<textarea class="campo" id="av_'+i.id+'" placeholder="Escribe un avance: «he llamado al fontanero, viene el jueves»"></textarea>'+
+         '<div class="acc"><button class="prim" data-av="'+i.id+'">Enviar avance</button>'+
+         '<button data-cerrar="'+i.id+'">Marcar resuelta</button></div></div>';
+  }
+  h += '</div>';
+
+  h += '<div class="sec"><h4>Pagos pendientes'+(pend.length?' ('+pend.length+')':'')+'</h4>';
+  if (!pend.length) h += '<p class="vacio" style="padding:14px 0">Ninguno pendiente.</p>';
+  for (const g of pend){
+    h += '<div class="item"><div class="cab"><span class="tipo">'+esc(g.month)+'</span><span class="chip warn">pendiente</span>'+
+         '<span class="fecha">'+fecha(g.notified_at)+'</span></div>'+
+         '<div class="txt">'+esc(g.amount)+' € · habitación '+(g.room_number||'?')+'</div>'+
+         '<div class="acc"><button class="prim" data-cobrado="'+g.id+'">Marcar cobrado</button>'+
+         '<button data-rechazar="'+g.id+'">No me consta</button></div></div>';
+  }
+  h += '</div>';
+
+  const resueltas = inc.filter(i=>i.status==='resolved').slice(0,4);
+  if (resueltas.length){
+    h += '<div class="sec"><h4>Historial reciente</h4>';
+    for (const i of resueltas)
+      h += '<div class="item"><div class="cab"><span class="tipo">'+esc(i.type)+'</span><span class="chip ok">resuelta</span>'+
+           '<span class="fecha">'+fecha(i.created_at)+'</span></div><div class="txt">'+esc(i.description||'')+'</div></div>';
+    h += '</div>';
+  }
+
+  $('#panel').innerHTML = h;
+  $('#panel').querySelectorAll('[data-av]').forEach(b=>b.addEventListener('click',()=>avance(b.dataset.av,b)));
+  $('#panel').querySelectorAll('[data-cerrar]').forEach(b=>b.addEventListener('click',()=>cerrar(b.dataset.cerrar,b)));
+  $('#panel').querySelectorAll('[data-cobrado]').forEach(b=>b.addEventListener('click',()=>pago(b.dataset.cobrado,'confirmed',b)));
+  $('#panel').querySelectorAll('[data-rechazar]').forEach(b=>b.addEventListener('click',()=>pago(b.dataset.rechazar,'rejected',b)));
+}
+
+/* ---------------- escribir ---------------- */
+async function avance(id, btn){
+  const t = $('#av_'+id); const msg = (t.value||'').trim();
+  if (!msg) { toast('Escribe algo primero'); t.focus(); return; }
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  const { data:{ user } } = await sb.auth.getUser();
+  const { error } = await sb.from('incident_updates').insert({ incident_id:id, author_id:user.id, message:msg });
+  btn.disabled = false; btn.textContent = 'Enviar avance';
+  if (error) { toast('No se pudo: '+error.message); return; }
+  toast('Avance enviado · les llega al móvil');
+  cargar();
+}
+async function cerrar(id, btn){
+  if (!confirm('¿Marcar esta incidencia como resuelta?')) return;
+  btn.disabled = true;
+  const { error } = await sb.from('incidents').update({ status:'resolved', resolved_at:new Date().toISOString() }).eq('id', id);
+  btn.disabled = false;
+  if (error) { toast('No se pudo: '+error.message); return; }
+  toast('Incidencia resuelta'); cargar();
+}
+async function pago(id, estado, btn){
+  const txt = estado==='confirmed' ? '¿Marcar este pago como cobrado?' : '¿Marcar que este pago NO te consta?';
+  if (!confirm(txt)) return;
+  btn.disabled = true;
+  const campos = { status: estado };
+  if (estado==='confirmed') campos.confirmed_at = new Date().toISOString();
+  const { error } = await sb.from('payments').update(campos).eq('id', id);
+  btn.disabled = false;
+  if (error) { toast('No se pudo: '+error.message); return; }
+  toast(estado==='confirmed' ? 'Pago marcado como cobrado' : 'Pago marcado como no recibido');
+  cargar();
+}
+
+/* sesión ya abierta */
+sb.auth.getSession().then(({ data:{ session } }) => { if (session) arrancar(); });
+</script>
+</body>
+</html>
