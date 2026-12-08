@@ -104,9 +104,40 @@ label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transf
 .acc button.prim{background:var(--accent);color:#fff;border-color:var(--accent)}
 .acc button:disabled{opacity:.5;cursor:default}
 textarea.campo{min-height:62px;resize:vertical;margin-bottom:8px}
-.hab{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:0 5px 5px 0;font-size:12px;background:var(--bg)}
-.hab i{width:7px;height:7px;border-radius:50%;background:var(--idle);display:inline-block}
-.hab i.lleno{background:var(--ok)}
+/* Datos de gestion del piso */
+.datos{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.dato{font-size:11.5px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:var(--bg);color:inherit;text-decoration:none}
+.dato b{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);font-weight:600}
+a.dato:hover{border-color:var(--accent)}
+.notapiso{font-size:12px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:11px 0 0}
+
+/* Una tarjeta por habitacion. El borde izquierdo dice el estado de un vistazo. */
+.habs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.hab{border:1px solid var(--line);border-left:4px solid var(--idle);border-radius:10px;padding:8px 10px;background:var(--bg);min-width:0}
+.hab.ok{border-left-color:var(--ok)} .hab.entrada{border-left-color:var(--acc2,#3d7fb8)}
+.hab.salida{border-left-color:var(--warn)} .hab.libre{border-left-color:var(--mute)}
+.hab.incidencia{border-left-color:var(--bad)} .hab.obra{border-left-color:var(--accent)}
+.habcab{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.habcab b{font-family:var(--fm);font-size:12px}
+.hab .quien{font-size:12.5px;margin-top:3px;overflow-wrap:anywhere}
+.hab .quien em{color:var(--mute)}
+.hab .habnota{font-size:11px;color:var(--mute);margin-top:3px;overflow-wrap:anywhere}
+.hab .app{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ok);border:1px solid var(--ok);border-radius:99px;padding:0 5px}
+.hab .wa{display:inline-block;margin-top:5px;font-size:11px;color:var(--accent);text-decoration:none}
+.hab .wa:hover{text-decoration:underline}
+.chip.entrada{background:rgba(61,127,184,.16);color:#6aa8d8}
+.chip.libre{background:rgba(255,255,255,.07);color:var(--mute)}
+.chip.incidencia{background:rgba(201,65,47,.14);color:var(--bad)}
+.chip.obra{background:rgba(184,86,47,.16);color:var(--accent)}
+.chip.salida{background:rgba(217,162,27,.16);color:var(--warn)}
+
+/* Historial: plegado, para que el panel solo muestre lo que pide accion */
+.hist{margin-top:19px;border-top:1px solid var(--line);padding-top:12px}
+.hist summary{cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:600;list-style:none}
+.hist summary::-webkit-details-marker{display:none}
+.hist summary::before{content:'▸ ';}
+.hist[open] summary::before{content:'▾ ';}
+.hist .item{margin-top:9px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(90px);background:var(--fg);color:var(--bg);padding:10px 17px;border-radius:99px;font-size:13px;font-weight:500;transition:transform .25s;z-index:60;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
 #toast.ver{transform:translateX(-50%) translateY(0)}
 </style>
@@ -159,7 +190,7 @@ const KEY_SB = 'sb_publishable_jLt31sR7Of8QZfd9hEyJDw_TUJD6RSM';
 const sb = createClient(URL_SB, KEY_SB);
 
 const $ = s => document.querySelector(s);
-let DATOS = { pisos: [], perfiles: [], incidencias: [], pagos: [] };
+let DATOS = { pisos: [], perfiles: [], incidencias: [], pagos: [], gestion: [], habs: [] };
 let SEL = null;
 
 function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.add('ver'); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove('ver'),2600); }
@@ -229,26 +260,31 @@ async function arrancar(){
 
 /* ---------------- datos ---------------- */
 async function cargar(manual){
-  const [pisos, perfiles, incidencias, pagos] = await Promise.all([
+  const [pisos, perfiles, incidencias, pagos, gestion, habs] = await Promise.all([
     sb.from('properties').select('id,location,city,street,street_number,floor_door,rooms').eq('is_demo', false).order('city').order('location'),
     sb.from('profiles').select('id,name,room_number,property_id,role').eq('role','tenant'),
-    sb.from('incidents').select('id,property_id,room_number,type,description,status,created_at,staff_update,staff_update_at').order('created_at',{ascending:false}),
-    sb.from('payments').select('id,property_id,room_number,month,amount,status,notified_at').order('notified_at',{ascending:false})
+    sb.from('incidents').select('id,property_id,room_number,type,description,status,created_at,resolved_at,staff_update,staff_update_at').order('created_at',{ascending:false}),
+    sb.from('payments').select('id,property_id,room_number,month,amount,status,notified_at').order('notified_at',{ascending:false}),
+    sb.from('property_gestion').select('property_id,owner_name,drive_folder,heating,note'),
+    sb.from('room_occupancy').select('property_id,room_number,occupant,status,note,phone').order('room_number')
   ]);
-  for (const r of [pisos, perfiles, incidencias, pagos]) if (r.error) { toast('Error: '+r.error.message); return; }
+  for (const r of [pisos, perfiles, incidencias, pagos, gestion, habs]) if (r.error) { toast('Error: '+r.error.message); return; }
   // Solo pisos reales: las incidencias y los pagos de los pisos de prueba no cuentan.
   const reales = new Set((pisos.data||[]).map(p=>p.id));
   DATOS = {
     pisos: pisos.data,
     perfiles: (perfiles.data||[]).filter(x=>reales.has(x.property_id)),
     incidencias: (incidencias.data||[]).filter(x=>reales.has(x.property_id)),
-    pagos: (pagos.data||[]).filter(x=>reales.has(x.property_id))
+    pagos: (pagos.data||[]).filter(x=>reales.has(x.property_id)),
+    gestion: (gestion.data||[]).filter(x=>reales.has(x.property_id)),
+    habs: (habs.data||[]).filter(x=>reales.has(x.property_id))
   };
   pintarCiudad(); pintarKpis();
   if (SEL) abrir(SEL);
   if (manual) toast('Actualizado');
 }
 
+const EST = { ok:'ocupada', entrada:'entra', salida:'sale', libre:'libre', incidencia:'incidencia', obra:'en obras' };
 const abiertas = id => DATOS.incidencias.filter(i => i.property_id===id && i.status!=='resolved');
 const pendientes = id => DATOS.pagos.filter(p => p.property_id===id && p.status==='pending');
 
@@ -256,11 +292,17 @@ function pintarKpis(){
   const inc = DATOS.incidencias.filter(i=>i.status!=='resolved').length;
   const pag = DATOS.pagos.filter(p=>p.status==='pending').length;
   const habs = DATOS.pisos.reduce((a,p)=>a+(p.rooms||0),0);
+  const libres  = DATOS.habs.filter(h=>h.status==='libre').length;
+  const salidas = DATOS.habs.filter(h=>h.status==='salida').length;
+  const sinNadie = DATOS.habs.filter(h=>!h.occupant && h.status!=='libre').length;
   $('#kpis').innerHTML =
     '<div class="kpi"><b>'+DATOS.pisos.length+'</b><span>pisos</span></div>'+
     '<div class="kpi"><b>'+habs+'</b><span>habitaciones</span></div>'+
+    '<div class="kpi '+(libres?'warn':'ok')+'"><b>'+libres+'</b><span>libres</span></div>'+
+    '<div class="kpi '+(salidas?'warn':'ok')+'"><b>'+salidas+'</b><span>salidas previstas</span></div>'+
     '<div class="kpi '+(inc?'bad':'ok')+'"><b>'+inc+'</b><span>incidencias abiertas</span></div>'+
-    '<div class="kpi '+(pag?'warn':'ok')+'"><b>'+pag+'</b><span>pagos pendientes</span></div>';
+    '<div class="kpi '+(pag?'warn':'ok')+'"><b>'+pag+'</b><span>pagos pendientes</span></div>'+
+    (sinNadie?'<div class="kpi warn"><b>'+sinNadie+'</b><span>sin saber quién vive</span></div>':'');
 }
 
 function pintarCiudad(){
@@ -271,12 +313,18 @@ function pintarCiudad(){
     const lista = porCiudad[ciudad];
     const inc = lista.reduce((a,p)=>a+abiertas(p.id).length,0);
     const pag = lista.reduce((a,p)=>a+pendientes(p.id).length,0);
+    const ids = new Set(lista.map(p=>p.id));
+    const lib = DATOS.habs.filter(h=>ids.has(h.property_id)&&h.status==='libre').length;
     html += '<section class="distrito"><h2>'+esc(ciudad)+'</h2><p class="dsub">'+lista.length+' pisos · '+
             lista.reduce((a,p)=>a+(p.rooms||0),0)+' habitaciones'+
-            (inc?' · '+inc+' incidencias':'')+(pag?' · '+pag+' pagos pendientes':'')+'</p><div class="manzana">';
+            (inc?' · '+inc+' incidencias':'')+(pag?' · '+pag+' pagos pendientes':'')+
+            (lib?' · '+lib+' libres':'')+'</p><div class="manzana">';
     for (const p of lista){
       const nInc = abiertas(p.id).length, nPag = pendientes(p.id).length;
-      const estado = nInc ? 'bad' : (nPag ? 'warn' : 'ok');
+      const hs   = DATOS.habs.filter(x=>x.property_id===p.id);
+      const nMal = hs.filter(x=>x.status==='incidencia'||x.status==='obra').length;
+      const nAvi = hs.filter(x=>x.status==='libre'||x.status==='salida').length;
+      const estado = (nInc||nMal) ? 'bad' : ((nPag||nAvi) ? 'warn' : 'ok');
       const plantas = Math.max(2, Math.min(p.rooms||3, 6));
       html += '<button class="edif'+(SEL===p.id?' sel':'')+'" data-id="'+p.id+'" title="'+esc(p.location)+'">'+
               '<div class="torre"><div class="faro '+estado+'"></div><div class="tejado"></div>'+
@@ -300,15 +348,34 @@ function abrir(id){
   const pags = DATOS.pagos.filter(x=>x.property_id===id);
   const pend = pags.filter(x=>x.status==='pending');
 
+  const g  = DATOS.gestion.find(x=>x.property_id===id) || {};
+  const oc = DATOS.habs.filter(x=>x.property_id===id);
+
   let h = '<h3>'+esc(p.street||p.location)+' '+esc(p.street_number||'')+'</h3>'+
           '<p class="dir">'+esc(p.floor_door||'')+(p.floor_door?' · ':'')+esc(p.city||'')+' · '+(p.rooms||0)+' habitaciones</p>';
 
-  h += '<div class="sec"><h4>Habitaciones</h4>';
+  const datos = [];
+  if (g.owner_name)   datos.push('<span class="dato"><b>Propietario</b> '+esc(g.owner_name)+'</span>');
+  if (g.heating)      datos.push('<span class="dato"><b>Calefacción</b> '+esc(g.heating)+'</span>');
+  if (g.drive_folder) datos.push('<a class="dato" href="'+esc(g.drive_folder)+'" target="_blank" rel="noreferrer"><b>Drive</b> abrir carpeta ↗</a>');
+  if (datos.length) h += '<div class="datos">'+datos.join('')+'</div>';
+  if (g.note) h += '<p class="notapiso">'+esc(g.note)+'</p>';
+
+  h += '<div class="sec"><h4>Habitaciones</h4><div class="habs">';
   for (let n=1; n<=(p.rooms||0); n++){
+    const o = oc.find(x=>x.room_number===n) || {};
     const q = inq.find(x=>x.room_number===n);
-    h += '<span class="hab"><i class="'+(q?'lleno':'')+'"></i>'+n+(q?' · '+esc(q.name):' · sin cuenta en la app')+'</span>';
+    const est = o.status || (q ? 'ok' : 'libre');
+    const quien = o.occupant || (q ? q.name : '');
+    h += '<div class="hab '+est+'">'+
+         '<div class="habcab"><b>H'+n+'</b><span class="chip '+est+'">'+EST[est]+'</span>'+
+           (q ? '<span class="app" title="Tiene cuenta en la app">app</span>' : '')+'</div>'+
+         '<div class="quien">'+(quien ? esc(quien) : '<em>sin inquilino</em>')+'</div>'+
+         (o.note  ? '<div class="habnota">'+esc(o.note)+'</div>' : '')+
+         (o.phone ? '<a class="wa" href="https://wa.me/'+esc(o.phone)+'" target="_blank" rel="noreferrer">WhatsApp</a>' : '')+
+         '</div>';
   }
-  h += '</div>';
+  h += '</div></div>';
 
   h += '<div class="sec"><h4>Incidencias abiertas'+(abis.length?' ('+abis.length+')':'')+'</h4>';
   if (!abis.length) h += '<p class="vacio" style="padding:14px 0">Ninguna abierta. 👌</p>';
@@ -334,13 +401,21 @@ function abrir(id){
   }
   h += '</div>';
 
-  const resueltas = inc.filter(i=>i.status==='resolved').slice(0,4);
-  if (resueltas.length){
-    h += '<div class="sec"><h4>Historial reciente</h4>';
+  // Lo resuelto y lo ya cobrado sale del panel: queda plegado en el historial,
+  // para que lo que se ve de un vistazo sea solo lo que pide accion.
+  const resueltas = inc.filter(i=>i.status==='resolved');
+  const cobrados  = pags.filter(x=>x.status!=='pending');
+  if (resueltas.length || cobrados.length){
+    h += '<details class="hist"><summary>Historial del piso ('+(resueltas.length+cobrados.length)+')</summary>';
     for (const i of resueltas)
       h += '<div class="item"><div class="cab"><span class="tipo">'+esc(i.type)+'</span><span class="chip ok">resuelta</span>'+
-           '<span class="fecha">'+fecha(i.created_at)+'</span></div><div class="txt">'+esc(i.description||'')+'</div></div>';
-    h += '</div>';
+           '<span class="fecha">'+fecha(i.resolved_at||i.created_at)+'</span></div><div class="txt">'+esc(i.description||'')+'</div>'+
+           (i.staff_update?'<div class="meta">Último avance: “'+esc(i.staff_update)+'”</div>':'')+'</div>';
+    for (const g of cobrados)
+      h += '<div class="item"><div class="cab"><span class="tipo">'+esc(g.month)+'</span><span class="chip ok">'+esc(g.status==='confirmed'?'cobrado':g.status)+'</span>'+
+           '<span class="fecha">'+fecha(g.notified_at)+'</span></div>'+
+           '<div class="txt">'+esc(g.amount)+' € · habitación '+(g.room_number||'?')+'</div></div>';
+    h += '</details>';
   }
 
   $('#panel').innerHTML = h;
