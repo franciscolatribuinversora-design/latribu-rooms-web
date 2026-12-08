@@ -697,6 +697,8 @@ function openPanel(o){
   pBody.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>saveInc(b.dataset.save, b.closest("[data-inc]")));
   pBody.querySelectorAll("select[data-paga]").forEach(s=>s.onchange=()=>{ if(window.guardarPaga) window.guardarPaga(s.dataset.paga, s.value, s.closest(".pagasel")); });
   pBody.querySelectorAll("select[data-cargo]").forEach(s=>s.onchange=()=>{ if(window.guardarCargo) window.guardarCargo(s.dataset.cargo, s.value, s.closest(".pagasel")); });
+  pBody.querySelectorAll("select[data-estadoapp]").forEach(s=>s.onchange=()=>{ if(window.guardarEstadoApp) window.guardarEstadoApp(s.dataset.estadoapp, s.value, s.closest(".pagasel")); });
+  pBody.querySelectorAll("button[data-avisar]").forEach(b=>b.onclick=()=>{ const c=b.parentNode.querySelector("input[data-nov]"); if(window.guardarAvance) window.guardarAvance(b.dataset.avisar, c?c.value:"", b, c); });
   pBody.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>toCalendar3d(b.dataset.cal, b.closest("[data-inc]")));
   pBody.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{ const room=b.closest(".room"), v=o.data, hab=v.habs.find(h=>h.n===b.dataset.edit); if(room.querySelector(".ctl")) return;
     const f=document.createElement("div"); f.className="ctl"; f.innerHTML=`<select data-f="estado">${["ok","entrada","libre","salida","incidencia"].map(k=>`<option value="${k}" ${k===hab.estado?"selected":""}>${LABEL[k]}</option>`).join("")}</select><input type="text" data-f="quien" value="${esc(hab.quien||"")}" placeholder="Inquilino"><input type="text" data-f="nota" value="${esc((hab._inc?hab._inc.nota:hab.nota)||"")}" placeholder="Nota"><button class="btn primary">Guardar</button>`;

@@ -265,7 +265,18 @@ const cargoHtml = x => { const c = x.cargo || '', cls = CARGO_CLS[c]||'idle', te
     + `<select data-cargo="${esc(x.id)}" aria-label="Quién paga esta incidencia. Ahora: ${esc(texto)}">`
     + Object.entries(CARGO_OPTS).map(([k,l])=>`<option value="${k}"${k===c?' selected':''}>${l}</option>`).join('')
     + `</select></span>`; };
-const appIncHtml = xs => `<ul class="list">`+xs.map(x=>`<li><i class="${x.estado==='resolved'?'ok':x.estado==='in_progress'?'warn':'bad'}"></i><div><b>${esc(x.hab||'El piso')}</b> <span class="meta">${esc(x.tipo||'')}${x.cuando?' · '+esc(fechaCorta(x.cuando)):''}</span><br><span>${esc(x.desc)}</span><br>${cargoHtml(x)}</div></li>`).join('')+`</ul>`;
+const EST_APP = { open:'Abierta', resolved:'Resuelta' };
+const estadoAppHtml = x => { const e = x.estado === 'resolved' ? 'resolved' : 'open';
+  const cls = e === 'resolved' ? 'ok' : 'bad';
+  if(!window.guardarEstadoApp) return `<span class="pill ${cls}">${EST_APP[e]}</span>`;
+  return `<span class="pagasel ${cls}" title="Al cambiarlo, la app avisa al inquilino y al propietario."><span class="txt">${EST_APP[e]}</span>`
+    + `<select data-estadoapp="${esc(x.id)}" aria-label="Estado de la incidencia. Ahora: ${EST_APP[e]}">`
+    + Object.entries(EST_APP).map(([k,l])=>`<option value="${k}"${k===e?' selected':''}>${l}</option>`).join('')
+    + `</select></span>`; };
+const avanceHtml = x => { if(!window.guardarAvance) return x.avance?`<br><span class="meta">Última novedad: ${esc(x.avance)}</span>`:'';
+  return (x.avance?`<br><span class="meta">Última novedad: ${esc(x.avance)}</span>`:'')
+    + `<div class="ctl"><input type="text" data-nov="${esc(x.id)}" placeholder="Contárselo al inquilino…" aria-label="Novedad para el inquilino y el propietario"><button class="btn" data-avisar="${esc(x.id)}" title="Lo ven el inquilino y el propietario en la app, y les llega un aviso">Avisar</button></div>`; };
+const appIncHtml = xs => `<ul class="list">`+xs.map(x=>`<li><i class="${x.estado==='resolved'?'ok':'bad'}"></i><div><b>${esc(x.hab||'El piso')}</b> <span class="meta">${esc(x.tipo||'')}${x.cuando?' · '+esc(fechaCorta(x.cuando)):''}</span><br><span>${esc(x.desc)}</span><br>${estadoAppHtml(x)}${cargoHtml(x)}${avanceHtml(x)}</div></li>`).join('')+`</ul>`;
 const PAGA_OPTS = {P:'Propietario', ID:'Inquilino (desgaste por uso)', M:'Mixta', O:'Propietario (opcional)', C:'Comunidad', CV:'Inquilinos (convivencia)', G:'Gestión', '?':'Por determinar'};
 const pagaHtml = x => { const cod = x.rcod || '?', cls = RESP_CLS[cod]||'idle', tit = esc(RESP_BASE[cod]||'');
   const texto = esc(x.resp || PAGA_OPTS[cod] || 'Por determinar');
@@ -468,7 +479,7 @@ async function traerTodo(){
     sb.from('property_gestion').select('property_id,owner_name,drive_folder,heating,note'),
     sb.from('room_occupancy').select('property_id,room_number,occupant,status,note,phone').order('room_number'),
     sb.from('averias').select('id,property_id,habitacion,room_number,inquilino,descripcion,categoria,urgencia,lo_hace,coste,estado,fecha_prevista,paga,paga_texto,nota'),
-    sb.from('incidents').select('id,property_id,room_number,type,description,status,created_at'),
+    sb.from('incidents').select('id,property_id,room_number,type,description,status,created_at,resolved_at,staff_update'),
     sb.from('payments').select('id,property_id,room_number,month,amount,status'),
     sb.from('incident_charge').select('incident_id,charged_to')
   ]);
@@ -529,10 +540,13 @@ function montarDatos(d){
                  pagos:       d.pagos.filter(p => p.status === 'pending').length };
   const cargoDe = Object.fromEntries((d.cargos||[]).map(c => [c.incident_id, c.charged_to]));
   window.APP_LA_TRIBU = {
-    incidencias: d.incs.filter(i => i.status !== 'resolved').map(i => ({
+    /* Se cargan TODAS, resueltas incluidas: si no se ven, no se pueden reabrir.
+       El KPI de arriba (window.APP) sigue contando solo las abiertas. */
+    incidencias: d.incs.map(i => ({
       id:i.id, viv:slugDe[i.property_id]||'', hab:i.room_number?'H'+i.room_number:'',
       tipo:i.type||'', estado:i.status||'', desc:i.description||i.type||'',
-      cuando:i.created_at, cargo: cargoDe[i.id] || '' })),
+      cuando:i.created_at, cargo: cargoDe[i.id] || '',
+      avance:i.staff_update||'' })),
     pagos: d.pagos.filter(p => p.status === 'pending').map(p => ({
       id:p.id, viv:slugDe[p.property_id]||'', hab:p.room_number?'H'+p.room_number:'',
       mes:p.month, importe:p.amount }))
@@ -668,6 +682,66 @@ window.guardarAveria = async function(id, cambios, caja){
   renderKpis();
   if (window.repintarCiudad) window.repintarCiudad();
   avisoFlotante('Guardado · ' + EST_TEXTO[fila.estado]);
+};
+
+/* ---------------------------------------------------------------------------
+   Cerrar el circulo con la app. Estas dos escrituras SI las ve el inquilino:
+   public.incidents y public.incident_updates son las mismas tablas que lee su
+   movil, y el trigger trg_avance_incidencia le manda un push a el y al
+   propietario. No hace falta ninguna migracion: la politica "Managers can
+   update incidents" y la de avances de v45 ya dan permiso a gestion.
+   --------------------------------------------------------------------------- */
+window.guardarEstadoApp = async function(id, estado, caja){
+  const lista = (window.APP_LA_TRIBU && window.APP_LA_TRIBU.incidencias) || [];
+  const x = lista.find(i => i.id === id);
+  if (!x || !EST_APP[estado] || (x.estado||'open') === estado) return;
+  const antes = x.estado || 'open';
+  const fila = { status: estado, resolved_at: estado === 'resolved' ? new Date().toISOString() : null };
+  if (caja) caja.classList.add('guardando');
+  const { data, error } = await sb.from('incidents').update(fila).eq('id', id).select('id');
+  if (caja) caja.classList.remove('guardando');
+  const volverAtras = () => { const sel = caja && caja.querySelector('select'); if (sel) sel.value = antes; };
+  if (error){ volverAtras(); avisoFlotante('No se ha guardado: ' + error.message); return; }
+  if (!data || !data.length){
+    volverAtras();
+    avisoFlotante('No se ha guardado: tu cuenta no puede cambiar esta incidencia.');
+    return;
+  }
+  x.estado = estado;
+  if (caja){
+    caja.className = 'pagasel ' + (estado === 'resolved' ? 'ok' : 'bad');
+    const t = caja.querySelector('.txt');
+    if (t) t.textContent = EST_APP[estado];
+  }
+  if (window.APP) window.APP.incidencias = lista.filter(i => i.estado !== 'resolved').length;
+  renderKpis();
+  avisoFlotante(estado === 'resolved'
+    ? 'Resuelta · avisados el inquilino y el propietario'
+    : 'Reabierta · avisados el inquilino y el propietario');
+};
+
+window.guardarAvance = async function(id, texto, boton, campo){
+  const lista = (window.APP_LA_TRIBU && window.APP_LA_TRIBU.incidencias) || [];
+  const x = lista.find(i => i.id === id);
+  const msg = (texto || '').trim();
+  if (!x) return;
+  if (!msg){ avisoFlotante('Escribe la novedad antes de enviarla.'); if (campo) campo.focus(); return; }
+  if (!yo){ avisoFlotante('No sé quién eres: vuelve a entrar.'); return; }
+  const antes = boton && boton.textContent;
+  if (boton){ boton.disabled = true; boton.textContent = 'Enviando…'; }
+  /* author_id tiene que ser auth.uid(): lo exige el with check de la politica. */
+  const { data, error } = await sb.from('incident_updates')
+    .insert({ incident_id:id, author_id:yo, message:msg }).select('id');
+  if (boton){ boton.disabled = false; boton.textContent = antes || 'Avisar'; }
+  if (error){ avisoFlotante('No se ha enviado: ' + error.message); return; }
+  if (!data || !data.length){
+    avisoFlotante('No se ha enviado: tu cuenta no puede escribir aquí.');
+    return;
+  }
+  x.avance = msg;
+  if (campo) campo.value = '';
+  if (window.repintarCiudad) window.repintarCiudad();
+  avisoFlotante('Enviado · lo ven el inquilino y el propietario');
 };
 
 sb.auth.getSession().then(({ data:{ session } }) => { if (session) arrancar(); });
