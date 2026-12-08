@@ -46,11 +46,15 @@ const SPECIAL = [
   { id:"tributodo", kind:"tributodo", nombre:"Solar TribuTodo", sub:"Próximamente", tile:[8,52], fp:2 }
 ];
 const OBJS = [];
-{ const used = {}; for(const v of VIVIENDAS){ const d=distOf(v.muni);
+{ const used = {}, sinSitio = {}; for(const v of VIVIENDAS){ const d=distOf(v.muni);
     if(d.real){ let e=null, bl=null;
       for(const b of d.real.bloques){ if(b.edificios[v.id]){ e=b.edificios[v.id]; bl=b; break; } }
       // los que ningún núcleo cubre (Alpujarras queda a 1,4 km) se arriman al borde
-      const px = e ? d.x0+bl.dx+e.x : d.x1-1.2, py = e ? d.y0+bl.dy+e.y : d.y0+2.5;
+      let px, py;
+      if(e){ px = d.x0+bl.dx+e.x; py = d.y0+bl.dy+e.y; }
+      else { const k = sinSitio[d.id] = (sinSitio[d.id]||0); sinSitio[d.id]++;
+             const caben = Math.max(1, Math.floor((d.y1-d.y0-3)/2));
+             px = d.x1-1.2 - 2*Math.floor(k/caben); py = d.y0+2.5 + 2*(k%caben); }
       OBJS.push({ kind:"viv", id:v.id, data:v, pos:[px,py], tile:[Math.floor(px),Math.floor(py)], fp:1, floors:v.habs.length+1, style:d.style, real:!!e, rot:(e&&e.rot)||0 });
       continue; }
     const i=used[d.id]=(used[d.id]||0); const t=d.slots[i]; used[d.id]++; if(!t) continue;

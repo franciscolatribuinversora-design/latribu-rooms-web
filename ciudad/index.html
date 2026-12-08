@@ -493,6 +493,15 @@ async function traerTodo(){
            cargos: cargos.error ? [] : (cargos.data||[]) };
 }
 
+/* Slug para un piso que no esta en el callejero dibujado a mano. Sale de su id
+   de Supabase, asi que es siempre el mismo: el edificio no baila de sitio entre
+   una recarga y la siguiente. El prefijo "app" no lo gasta ninguno de los 50
+   escritos a mano, asi que no puede chocar con ellos. */
+function slugNuevo(p){
+  const base = String(p.id || p.location || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+  return 'app' + (base.slice(0, 10) || 'x');
+}
+
 function montarDatos(d){
   const ges  = Object.fromEntries(d.gestion.map(g => [g.property_id, g]));
   const porPiso = {};
@@ -501,8 +510,13 @@ function montarDatos(d){
   const slugDe = {};            // property_id -> slug
   VIVIENDAS.length = 0;
   for (const p of d.pisos){
-    const slug = SLUGS[p.location];
-    if (!slug) continue;        // piso sin sitio en el callejero: fuera, no inventamos
+    /* Hasta el 8/12/2026 un piso que no estuviera en el callejero dibujado se
+       tiraba aqui mismo (if (!slug) continue). Eso queria decir que dar de alta
+       una vivienda en la app NO la hacia aparecer en la ciudad: habia que
+       escribirla a mano en datos.py y recompilar. Ahora, si no la conocemos, le
+       inventamos un slug estable a partir de su id de Supabase y la ciudad la
+       coloca al borde de su barrio. Fea, pero esta: mejor eso que invisible. */
+    const slug = SLUGS[p.location] || slugNuevo(p);
     slugDe[p.id] = slug;
     const g  = ges[p.id] || {};
     const hs = (porPiso[p.id] || []).slice().sort((a,b)=>(a.room_number||0)-(b.room_number||0));
