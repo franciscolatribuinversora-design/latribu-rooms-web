@@ -1,148 +1,184 @@
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<title>Ciudad Tribu</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <style>
-:root{
-  --bg:#f3ede4; --bg2:#e9e1d4; --fg:#1f1d1b; --mute:#6b625a; --line:#d8cfc2; --card:#fbf8f3;
-  --accent:#b8562f; --ok:#2f9460; --warn:#d9a21b; --bad:#c9412f; --idle:#9a9188;
-  --sky:#0e1826; --wall1:#eee7db; --wall2:#d4c9b8; --roof:#f6f1e8;
-  --fd:"Fraunces",Georgia,serif; --fb:"Inter",system-ui,sans-serif; --fm:"JetBrains Mono",ui-monospace,monospace;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#121520; --bg2:#1a1e2b; --fg:#efe8df; --mute:#9aa2b0; --line:#2b3140; --card:#1b2030;
-  --accent:#e0794f; --ok:#4fc27b; --warn:#f0bb3a; --bad:#ef6a55; --idle:#5b6270;
-  --wall1:#3f4860; --wall2:#2d3449; --roof:#4d5670; color-scheme:dark}}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font-family:var(--fb);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-input,textarea{font:inherit}
-
-/* ---------- acceso ---------- */
-#acceso{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:50;padding:20px}
-.caja{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 24px 50px -30px rgba(0,0,0,.4)}
-.caja h1{font-family:var(--fd);font-weight:700;font-size:26px;margin:0 0 4px;letter-spacing:-.02em}
+#acceso{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;
+        background:var(--bg);overflow:auto}
+#acceso[hidden]{display:none}
+.caja{width:min(380px,100%);background:var(--card);border:1px solid var(--line);
+      border-radius:18px;padding:26px;box-shadow:0 24px 50px -30px rgba(0,0,0,.45)}
+.caja h1{font-family:var(--font-display);font-weight:700;font-size:26px;margin:0 0 4px;letter-spacing:-.02em}
 .caja p.sub{color:var(--mute);margin:0 0 20px;font-size:13px}
-label{display:block;font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:0 0 5px}
-.campo{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);margin-bottom:13px}
+.caja label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;
+            color:var(--mute);margin-bottom:5px}
+.campo{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+       padding:10px 12px;color:var(--fg);margin-bottom:13px;font:inherit}
 .campo:focus{outline:2px solid var(--accent);outline-offset:1px}
-.btn{background:var(--accent);color:#fff;border-radius:10px;padding:11px;width:100%;font-weight:600;text-align:center}
-.btn:disabled{opacity:.55;cursor:default}
-.btn.sec{background:transparent;border:1px solid var(--line);color:var(--fg);font-weight:500}
+.btnl{width:100%;background:var(--accent);color:#fff;border:0;border-radius:10px;
+      padding:11px;font:inherit;font-weight:600;cursor:pointer}
+.btnl.sec{background:transparent;color:var(--fg);border:1px solid var(--line);font-weight:500}
+.btnl[disabled]{opacity:.55;cursor:default}
+.caja .o{text-align:center;margin:12px 0 2px;font-size:11.5px;color:var(--mute)}
+.caja .pie{font-size:11px;color:var(--mute);margin:16px 0 0;line-height:1.5}
 .aviso{font-size:12.5px;border-radius:9px;padding:9px 11px;margin-bottom:13px;display:none}
 .aviso.err{display:block;background:rgba(201,65,47,.12);color:var(--bad);border:1px solid rgba(201,65,47,.3)}
 .aviso.info{display:block;background:rgba(47,148,96,.12);color:var(--ok);border:1px solid rgba(47,148,96,.3)}
-.pie{margin-top:16px;font-size:11.5px;color:var(--mute);line-height:1.5;border-top:1px solid var(--line);padding-top:13px}
-
-/* ---------- estructura ---------- */
-#app{display:none;height:100%;grid-template-rows:auto 1fr}
-.top{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
-.marca{display:flex;align-items:baseline;gap:9px;min-width:0}
-.marca h1{font-family:var(--fd);font-weight:700;font-size:19px;margin:0;letter-spacing:-.01em}
-.marca small{color:var(--mute);font-size:11.5px}
-.kpis{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap;font-variant-numeric:tabular-nums}
-.kpi{padding-left:11px;border-left:1px solid var(--line);min-width:0}
-.kpi b{display:block;font-family:var(--fm);font-size:16px;line-height:1.1;font-weight:500}
-.kpi span{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);white-space:nowrap}
-.kpi.bad b{color:var(--bad)} .kpi.warn b{color:var(--warn)} .kpi.ok b{color:var(--ok)}
-.topbtns{display:flex;gap:7px}
-.mini{border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:12.5px;background:var(--bg)}
-.mini:hover{border-color:var(--accent);color:var(--accent)}
-
-.cuerpo{display:grid;grid-template-columns:1fr;overflow:hidden;min-height:0}
-@media(min-width:900px){.cuerpo{grid-template-columns:1fr 390px}}
-.ciudad{overflow:auto;padding:20px 16px 60px;background:linear-gradient(180deg,var(--bg2),var(--bg))}
-.distrito{margin-bottom:26px}
-.distrito h2{font-family:var(--fd);font-size:17px;font-weight:700;margin:0 0 3px;letter-spacing:-.01em}
-.distrito .dsub{color:var(--mute);font-size:11.5px;margin:0 0 14px;font-family:var(--fm)}
-.manzana{display:flex;flex-wrap:wrap;gap:26px 22px;align-items:flex-end}
-
-/* edificio isométrico */
-.edif{position:relative;cursor:pointer;width:74px;transition:transform .18s;background:none;padding:0;text-align:center}
-.edif:hover{transform:translateY(-5px)}
-.edif:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-radius:6px}
-.torre{position:relative;width:54px;margin:0 auto;transform-style:preserve-3d}
-.piso{height:13px;border-left:1px solid rgba(0,0,0,.08);border-right:1px solid rgba(0,0,0,.14);background:linear-gradient(90deg,var(--wall1) 0 62%,var(--wall2) 62% 100%);position:relative}
-.piso::after{content:"";position:absolute;inset:3px 7px 3px 6px;background:rgba(120,150,170,.3);border-radius:1px}
-.tejado{height:11px;background:var(--roof);transform:skewX(-45deg);width:54px;margin-left:5px;border:1px solid rgba(0,0,0,.1);border-bottom:0}
-.base{height:7px;background:rgba(0,0,0,.1);border-radius:0 0 4px 4px}
-.faro{position:absolute;top:-13px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
-.faro.ok{background:var(--ok)} .faro.bad{background:var(--bad);animation:lat 1.6s infinite} .faro.warn{background:var(--warn)}
-@keyframes lat{50%{opacity:.35}}
-.eti{font-size:10px;color:var(--mute);margin-top:6px;line-height:1.25;word-break:break-word;font-family:var(--fm)}
-.edif.sel .torre{filter:drop-shadow(0 0 0 2px var(--accent))}
-.edif.sel .eti{color:var(--accent);font-weight:600}
-
-/* panel */
-.panel{border-left:1px solid var(--line);background:var(--card);overflow:auto;padding:18px 16px 50px}
-@media(max-width:899px){.panel{border-left:0;border-top:1px solid var(--line);max-height:60vh}}
-.panel h3{font-family:var(--fd);font-size:19px;margin:0 0 2px;letter-spacing:-.01em}
-.panel .dir{color:var(--mute);font-size:12px;margin:0 0 15px;font-family:var(--fm)}
-.vacio{color:var(--mute);font-size:13px;text-align:center;padding:50px 10px}
-.sec{margin-top:19px}
-.sec h4{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 9px;font-weight:600}
-.item{border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px;background:var(--bg)}
-.item .cab{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}
-.item .tipo{font-weight:600;font-size:13px}
-.item .fecha{margin-left:auto;font-size:10.5px;color:var(--mute);font-family:var(--fm)}
-.item .txt{font-size:12.5px;color:var(--fg)}
-.item .meta{font-size:11px;color:var(--mute);margin-top:3px}
-.chip{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:99px}
-.chip.bad{background:rgba(201,65,47,.14);color:var(--bad)}
-.chip.warn{background:rgba(217,162,27,.16);color:var(--warn)}
-.chip.ok{background:rgba(47,148,96,.14);color:var(--ok)}
-.acc{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
-.acc button{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;background:var(--card)}
-.acc button:hover{border-color:var(--accent);color:var(--accent)}
-.acc button.prim{background:var(--accent);color:#fff;border-color:var(--accent)}
-.acc button:disabled{opacity:.5;cursor:default}
-textarea.campo{min-height:62px;resize:vertical;margin-bottom:8px}
-/* Datos de gestion del piso */
-.datos{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
-.dato{font-size:11.5px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:var(--bg);color:inherit;text-decoration:none}
-.dato b{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);font-weight:600}
-a.dato:hover{border-color:var(--accent)}
-.notapiso{font-size:12px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:11px 0 0}
-
-/* Una tarjeta por habitacion. El borde izquierdo dice el estado de un vistazo. */
-.habs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.hab{border:1px solid var(--line);border-left:4px solid var(--idle);border-radius:10px;padding:8px 10px;background:var(--bg);min-width:0}
-.hab.ok{border-left-color:var(--ok)} .hab.entrada{border-left-color:var(--acc2,#3d7fb8)}
-.hab.salida{border-left-color:var(--warn)} .hab.libre{border-left-color:var(--mute)}
-.hab.incidencia{border-left-color:var(--bad)} .hab.obra{border-left-color:var(--accent)}
-.habcab{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.habcab b{font-family:var(--fm);font-size:12px}
-.hab .quien{font-size:12.5px;margin-top:3px;overflow-wrap:anywhere}
-.hab .quien em{color:var(--mute)}
-.hab .habnota{font-size:11px;color:var(--mute);margin-top:3px;overflow-wrap:anywhere}
-.hab .app{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ok);border:1px solid var(--ok);border-radius:99px;padding:0 5px}
-.hab .wa{display:inline-block;margin-top:5px;font-size:11px;color:var(--accent);text-decoration:none}
-.hab .wa:hover{text-decoration:underline}
-.chip.entrada{background:rgba(61,127,184,.16);color:#6aa8d8}
-.chip.libre{background:rgba(255,255,255,.07);color:var(--mute)}
-.chip.incidencia{background:rgba(201,65,47,.14);color:var(--bad)}
-.chip.obra{background:rgba(184,86,47,.16);color:var(--accent)}
-.chip.salida{background:rgba(217,162,27,.16);color:var(--warn)}
-
-/* Historial: plegado, para que el panel solo muestre lo que pide accion */
-.hist{margin-top:19px;border-top:1px solid var(--line);padding-top:12px}
-.hist summary{cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:600;list-style:none}
-.hist summary::-webkit-details-marker{display:none}
-.hist summary::before{content:'▸ ';}
-.hist[open] summary::before{content:'▾ ';}
-.hist .item{margin-top:9px}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(90px);background:var(--fg);color:var(--bg);padding:10px 17px;border-radius:99px;font-size:13px;font-weight:500;transition:transform .25s;z-index:60;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
-#toast.ver{transform:translateX(-50%) translateY(0)}
+#salirCiudad{position:fixed;right:14px;top:9px;z-index:12;font-size:12px;color:var(--mute);
+             border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--card)}
 </style>
-</head>
-<body>
+</head><body>
+<title>Ciudad Tribu 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: ciudad isométrica (4 distritos reales + servicios), barra de KPIs, panel lateral, ticker con rebobinado. */
+:root{
+  --bg:#f3ede4; --bg2:#e9e1d4; --fg:#1f1d1b; --mute:#6b625a; --line:#d8cfc2; --card:#fbf8f3;
+  --accent:#b8562f; --obra:#d97b2a; --tt:#ff6b1a;
+  --ok:#2f9460; --warn:#d9a21b; --bad:#c9412f; --idle:#9a9188;
+  --sky1:#dfe8ee; --sky2:#f3ede4; --ground:#d9cdb9; --g-leg:#d9cdb9; --g-get:#d6cfc0; --g-mad:#dccdbf; --g-fue:#d4cebe; --road:#bdb2a2; --roadline:#ece4d6; --park:#b9c9a0;
+  --wall1:#eee7db; --wall2:#d4c9b8; --roof:#f6f1e8; --glass:#a9c3cc; --shadow:rgba(60,40,20,.18); --lamp:rgba(255,220,140,0);
+  --font-display:"Fraunces",Georgia,serif; --font-body:"Inter",system-ui,sans-serif; --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#121520; --bg2:#1a1e2b; --fg:#efe8df; --mute:#9aa2b0; --line:#2b3140; --card:#1b2030;
+  --accent:#e0794f; --obra:#f0953f; --tt:#ff7f3a;
+  --ok:#4fc27b; --warn:#f0bb3a; --bad:#ef6a55; --idle:#5b6270;
+  --sky1:#0b1b2b; --sky2:#1a2a3d; --ground:#243043; --g-leg:#243043; --g-get:#27344a; --g-mad:#2a3246; --g-fue:#223040; --road:#171f2c; --roadline:#3e4a5e; --park:#2f4a3a;
+  --wall1:#3f4860; --wall2:#2d3449; --roof:#4d5670; --glass:#f3d58a; --shadow:rgba(0,0,0,.5); --lamp:rgba(255,220,140,.35);
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#121520; --bg2:#1a1e2b; --fg:#efe8df; --mute:#9aa2b0; --line:#2b3140; --card:#1b2030;
+  --accent:#e0794f; --obra:#f0953f; --tt:#ff7f3a;
+  --ok:#4fc27b; --warn:#f0bb3a; --bad:#ef6a55; --idle:#5b6270;
+  --sky1:#0b1b2b; --sky2:#1a2a3d; --ground:#243043; --g-leg:#243043; --g-get:#27344a; --g-mad:#2a3246; --g-fue:#223040; --road:#171f2c; --roadline:#3e4a5e; --park:#2f4a3a;
+  --wall1:#3f4860; --wall2:#2d3449; --roof:#4d5670; --glass:#f3d58a; --shadow:rgba(0,0,0,.5); --lamp:rgba(255,220,140,.35);
+  color-scheme:dark }
+
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;line-height:1.45;overflow:hidden}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--card)}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand h1{font-family:var(--font-display);font-weight:600;font-size:20px;margin:0;letter-spacing:-.01em;white-space:nowrap}
+.brand small{color:var(--mute);font-size:12px;white-space:nowrap}
+.kpis{display:flex;gap:6px 14px;flex-wrap:wrap;margin-left:auto;font-variant-numeric:tabular-nums}
+.kpi{display:flex;flex-direction:column;min-width:0;padding-left:10px;border-left:1px solid var(--line)}
+.kpi b{font-family:var(--font-mono);font-weight:500;font-size:16px;line-height:1.1}
+.kpi span{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);white-space:nowrap}
+.kpi.ok b{color:var(--ok)} .kpi.warn b{color:var(--warn)} .kpi.bad b{color:var(--bad)} .kpi.obra b{color:var(--obra)}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.stage{position:relative;min-height:0;background:#0e1826}
+.tools{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:12px;display:flex;gap:6px;z-index:3}
+.tools .btn,.tools a.btn{background:color-mix(in srgb,var(--card) 90%,transparent);text-decoration:none;color:inherit}
+.tools{flex-direction:column;align-items:flex-start;max-width:min(600px,calc(100% - 32px))}
+.tools .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tools input{font:inherit;font-size:12.5px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--fg);width:230px;max-width:46vw}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:12px;font-size:12px;color:var(--mute);background:color-mix(in srgb,var(--card) 85%,transparent);padding:6px 10px;border-radius:6px;pointer-events:none;max-width:min(460px,70%)}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:12px;max-width:260px;box-shadow:0 6px 20px var(--shadow);transform:translate(-50%,calc(-100% - 14px));z-index:3}
+.tip b{display:block;font-family:var(--font-display);font-weight:600;font-size:14px}
+.tip .s{color:var(--mute)}
+.panel{position:absolute;top:12px;right:max(16px,env(safe-area-inset-right,0px));bottom:12px;width:min(380px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px var(--shadow);display:flex;flex-direction:column;overflow:hidden;z-index:4}
+.panel[hidden],.tip[hidden]{display:none}
+.panel header{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.panel header h2{font-family:var(--font-display);font-weight:600;font-size:19px;margin:0;line-height:1.15;text-wrap:balance}
+.panel header .sub{color:var(--mute);font-size:12px;margin-top:2px}
+.panel header .x{margin-left:auto;width:28px;height:28px;border-radius:6px;color:var(--mute);font-size:18px;line-height:1;flex:none}
+.panel header .x:hover{background:var(--bg2)}
+.panel .body{overflow:auto;padding:12px 16px 16px;min-width:0}
+/* El radio va en lineas (1lh), no en 999px: una pastilla de una linea sigue
+   pareciendo una pastilla, y una de diez lineas es un rectangulo redondeado
+   en vez de un globo ovalado que se come el texto. */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:1lh;max-width:100%;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:#fff;margin:0 4px 4px 0}
+@supports not (border-radius:1lh){ .pill{border-radius:10px} }
+.pill.ok{background:var(--ok)} .pill.warn{background:var(--warn);color:#2a2000} .pill.bad{background:var(--bad)} .pill.idle{background:var(--idle)} .pill.obra{background:var(--obra)} .pill.tt{background:var(--tt)}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:10px}
+.room{border:1px solid var(--line);border-left:4px solid var(--idle);border-radius:6px;padding:8px 10px;min-width:0;background:var(--bg)}
+.room.ok{border-left-color:var(--ok)} .room.warn{border-left-color:var(--warn)} .room.bad{border-left-color:var(--bad)} .room.obra{border-left-color:var(--obra)}
+.room b{display:block;font-size:12.5px}
+.room span{display:block;color:var(--mute);font-size:11.5px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px;margin:10px 0}
+.kv dt{color:var(--mute)} .kv dd{margin:0;font-variant-numeric:tabular-nums;min-width:0}
+.mono{font-family:var(--font-mono);font-size:12px}
+.sect{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin:14px 0 6px}
+.list{display:flex;flex-direction:column;gap:7px;margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;min-width:0}
+.list li>div{min-width:0}
+.list li i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--idle)}
+.list li i.ok{background:var(--ok)} .list li i.warn{background:var(--warn)} .list li i.bad{background:var(--bad)} .list li i.obra{background:var(--obra)} .list li i.accent{background:var(--accent)}
+.list li time{flex:none;font-family:var(--font-mono);font-size:11px;color:var(--mute);margin-top:2px;min-width:5ch}
+.meta{font-family:var(--font-mono);font-size:11px;color:var(--mute)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{padding:7px 12px;border-radius:6px;border:1px solid var(--line);font-size:12.5px;font-weight:500;background:var(--bg)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:focus-visible,.x:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.ctl select,.ctl input{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);max-width:100%}.ctl input[data-f=nota],.ctl input[data-f=quien]{flex:1;min-width:120px}.ctl .btn{padding:4px 10px;font-size:12px}.ctl .ck{display:inline-flex;align-items:center;gap:4px;font-size:12px}.room{position:relative}.room .edit{position:absolute;top:4px;right:4px;font-size:12px;color:var(--mute);padding:2px 5px;border-radius:4px}.room .edit:hover{background:var(--bg2)}
+.fotos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.fotos img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.note{font-size:12px;color:var(--mute);background:var(--bg);border:1px dashed var(--line);border-radius:6px;padding:8px 10px;margin-top:10px}
+.toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:12.5px;z-index:5;opacity:0;transition:opacity .25s;white-space:nowrap}
+.toast.on{opacity:1}
+.ticker{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px 14px;padding-block:7px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line);background:var(--card);font-size:12.5px;min-width:0}
+.ticker .lab{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);white-space:nowrap}
+.ticker .feed{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticker .feed time{font-family:var(--font-mono);color:var(--mute);margin-right:8px;font-size:11.5px}
+.ticker .feed .src{color:var(--mute);font-size:11.5px}
+.rew{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.rew input{width:min(220px,30vw);accent-color:var(--accent)}
+.rew output{font-family:var(--font-mono);font-size:12px;min-width:5ch}
+@media (max-width:700px){
+  .legend,.hint{display:none}
+  .kpis{gap:4px 10px;margin-left:0;width:100%}
+  .kpi b{font-size:14px}
+  .panel{top:auto;height:60%;width:auto;left:max(16px,env(safe-area-inset-left,0px))}
+  .ticker{grid-template-columns:auto 1fr}
+  .rew{grid-column:1/-1}
+  .rew input{width:100%;flex:1}
+}
+@media (prefers-reduced-motion:reduce){ .toast{transition:none} }
+</style>
+
+<div class="app" hidden>
+  <div class="top">
+    <div class="brand"><h1>Ciudad Tribu</h1><small id="clock">—</small></div>
+    <div class="legend">
+      <span><i style="background:var(--ok)"></i>Ocupada</span>
+      <span><i style="background:var(--warn)"></i>Libre / rotación</span>
+      <span><i style="background:var(--bad)"></i>Avería urgente / te necesita</span>
+      <span><i style="background:var(--obra)"></i>En obras</span>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="c" aria-label="Ciudad 3D de las viviendas de La Tribu Inversora por municipio"></canvas>
+    <div class="hint">Cada edificio es una vivienda y cada planta una habitación · <b>arrastra para moverte</b> y rueda para acercarte · para girar: botón derecho, Shift o los botones ⟲ ⟳ · también valen flechas, WASD, Q/E y +/− · toca un edificio para abrirlo</div>
+    <div class="tools">
+      <div class="row" id="zonas"></div>
+      <div class="row">
+        <input id="buscar" list="listaViv" placeholder="Ir a un piso, calle o inquilino…" aria-label="Buscar en la ciudad" autocomplete="off" spellcheck="false">
+        <datalist id="listaViv"></datalist>
+        <button class="btn" id="btnGirarIzq" title="Girar la ciudad a la izquierda (tecla Q)">⟲</button>
+        <button class="btn" id="btnGirarDer" title="Girar la ciudad a la derecha (tecla E)">⟳</button>
+        <button class="btn" id="btnNames">Nombres</button>
+        <button class="btn" id="btnReset">Centrar</button>
+        <button class="btn" id="btnQuality">Calidad: alta</button>
+      </div>
+    </div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="panel" id="panel" hidden>
+      <header><div><h2 id="pTitle"></h2><div class="sub" id="pSub"></div></div><button class="x" id="pClose" aria-label="Cerrar">×</button></header>
+      <div class="body" id="pBody"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="ticker">
+    <span class="lab" id="feedLab">Hoy en la calle</span>
+    <div class="feed" id="feed"></div>
+    <div class="rew"><span class="lab">Rebobinar</span><input type="range" id="rew" min="0" max="1440" step="5" value="1440" aria-label="Rebobinar el día"><output id="rewOut">ahora</output></div>
+  </div>
+</div>
+
 
 <div id="acceso">
   <form class="caja" id="formLogin">
@@ -153,313 +189,367 @@ a.dato:hover{border-color:var(--accent)}
     <input class="campo" type="email" id="email" autocomplete="username" required>
     <label for="pass">Contraseña</label>
     <input class="campo" type="password" id="pass" autocomplete="current-password" required>
-    <button class="btn" id="btnEntrar" type="submit">Entrar</button>
-    <div style="text-align:center;margin:12px 0 2px;font-size:11.5px;color:var(--mute)">o, si no recuerdas la contraseña</div>
-    <button class="btn sec" id="btnPedirCodigo" type="button">Enviarme un código al correo</button>
-    <div id="zonaCodigo" style="display:none;margin-top:13px">
+    <button class="btnl" id="btnEntrar" type="submit">Entrar</button>
+    <div class="o">o, si no recuerdas la contraseña</div>
+    <button class="btnl sec" id="btnPedirCodigo" type="button">Enviarme un código al correo</button>
+    <div id="zonaCodigo" hidden>
       <label for="codigo">Código recibido</label>
       <input class="campo" id="codigo" inputmode="numeric" autocomplete="one-time-code" placeholder="6 dígitos">
-      <button class="btn" id="btnValidar" type="button">Validar código</button>
+      <button class="btnl" id="btnValidar" type="button">Validar código</button>
     </div>
-    <p class="pie">Esta página no guarda ningún dato: todo lo lee y lo escribe en la base de datos de la app, con tus permisos. Sin iniciar sesión no muestra absolutamente nada.</p>
+    <p class="pie">Esta página no guarda nada: lo lee todo de la base de datos de la app, con tus permisos.
+       Sin iniciar sesión no muestra absolutamente nada.</p>
   </form>
 </div>
 
-<div id="app">
-  <header class="top">
-    <div class="marca"><h1>Ciudad Tribu</h1><small id="quien"></small></div>
-    <div class="kpis" id="kpis"></div>
-    <div class="topbtns">
-      <button class="mini" id="btnRecargar">Actualizar</button>
-      <button class="mini" id="btnSalir">Salir</button>
-    </div>
-  </header>
-  <div class="cuerpo">
-    <main class="ciudad" id="ciudad"></main>
-    <aside class="panel" id="panel"><div class="vacio">Pulsa un edificio para ver lo que pasa dentro.</div></aside>
-  </div>
-</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"}}</script>
+<script>
+/* ============================================================
+   DATOS REALES (leídos el 23–24/10/2026 de Drive, Calendario y WhatsApp de La Tribu)
+   Fuentes:
+   - Drive › CLIENTES › Revision_calefaccion_viviendas_La_Tribu.xlsx  → listado de 54 viviendas (cliente, dirección, municipio, calefacción, obras)
+   - Drive › CLIENTES › ROTACIONES › ROTACIONES HABITACIONES (hoja RESUMEN) → salidas/entradas por habitación
+   - Drive › CLIENTES › CUADRO DE MANDO CLIENTES → fase de cada operación (búsqueda … gestión alquiler)
+   - Calendario "francisco mora" (cuenta La Tribu) → tareas de mantenimiento y visitas (semana 19–26 oct)
+   - WhatsApp (app Mac) → convención: "Nombre Hab N Calle", "Nombre Inversor Calle", "Reformista Calle", grupo por inversor con sus pisos
+   Habitaciones e inquilinos: carpetas CLIENTES › cliente › PROPIEDADES › piso › GESTIÓN INQUILINOS › VIGENTES (42 pisos confirmados; el resto marcado "por confirmar").
+   Estados de habitación: ok | entrada (entró hace poco) | libre (publicar/visitas) | salida (salida programada) | incidencia | obra
+   ============================================================ */
+const HOY = new Date().toISOString();   // la ciudad va a la hora de ahora
+const H = (n, estado, quien, nota) => ({ n, estado, quien: quien||"", nota: nota||"" });
+const def = (k=4, est="ok") => Array.from({length:k},(_,i)=>H("H"+(i+1),est));
+function V(id, nombre, muni, prop, opts={}){ const habs = opts.habs || def(opts.n||4, opts.todas||"ok"); return Object.assign({ id, nombre, muni, prop, habs, calef:"Sí", confirmado:!!opts.habs, tareas:[], rot:[] }, opts, {habs}); }
 
-<div id="toast"></div>
+/* Teléfonos de inquilinos (sacados de los contratos en Drive, 31/10/2026) — clave "viv|Hn" → dígitos con prefijo */
+let TEL = {};   // lo rellena Supabase
+const telDe=(v,h)=>TEL[v.id+"|"+h.n]||"";
+let VIVIENDAS = [];   // los 50 pisos reales salen de Supabase
+
+const REFORMISTAS = [
+  { nombre:"Manolo Reformas", rango:"Principal", wa:"Manolo reformas" },
+  { nombre:"Elías Reformas", rango:"Segundo", wa:"Elías reformas" },
+  { nombre:"Mohamed Reformas", rango:"Tercero", wa:"Mohamed reformista" }
+];
+const OBRAS = [ // reformista por asignar: en Drive/WhatsApp no consta cuál lleva cada obra
+  { viv:"jarama9", estado:"En obras · dictamen eléctrico", fase:"obra", reformista:"Manolo Reformas" },
+  { viv:"leganes24", estado:"Aprobada 23.000 € · arranque", fase:"obra", reformista:"Manolo Reformas" },
+  { viv:"ciudades88", estado:"Prevista 3/11 · presupuesto Manolo", fase:"preparación", reformista:"Manolo Reformas" },
+  { viv:"extremadura13", estado:"En preparación (baño y pasillo)", fase:"preparación" },
+  { viv:"murcia12", estado:"Remates (puerta de entrada)", fase:"remates" },
+  { viv:"gallego2-2d", estado:"Terminada y alquilada al completo", fase:"hecho" },
+  { viv:"jimenez13", estado:"Terminada y alquilada al completo", fase:"hecho" },
+  { viv:"alpujarras16", estado:"Terminada · 3 de 4 habitaciones alquiladas", fase:"hecho", reformista:"Elías Reformas" },
+  { viv:"guadarrama21", estado:"Terminada y alquilada", fase:"hecho" }
+];
+const OPERACIONES = [ // Cuadro de mando clientes (fase alcanzada)
+  ["Gabriel · Sevilla 2","arras"],["Laura · Mallorca 10","arras"],["David Bergia · Humanes 4","seguimiento reforma"],["David Rodil · Vizcaya 18","seguimiento reforma"],["Blanca · Plaza de la Flor 5","compraventa"],["Natalia · Mónaco 11","compraventa"],["Xavi · Río Toro 5","seguimiento reforma"],["Patricia · Río Segura 2","seguimiento reforma"],["Luismi y Paula · Extremadura 1 / Río Duero 1","arras"],["Gonzalo · Río Duero 20","arras"],["Paula · Barakaldo 5","arras"],["Federico y Mariana · 4 pisos","búsqueda"],["Laura y Jorge · Ciudad Real","propuesta de gestión enviada (4 hab · 50 €/hab)"],["Daniel, Juan, Pablo, Erik","búsqueda / esperando a iniciar"]
+];
+const AGENTES = [
+  { nombre:"Facturación", fuente:"Odoo", estado:"trabajando", tarea:"Facturas mensuales de gestión de habitaciones a propietarios (agente en tu ordenador)", real:true },
+  { nombre:"Recogida de facturas", fuente:"Gmail → Mac", estado:"trabajando", tarea:"Los lunes recoge facturas de tus dos Gmail y las archiva en Escritorio/Facturas", real:true },
+  { nombre:"Rotaciones", fuente:"Drive", estado:"inactivo", tarea:"Previsto: leer ROTACIONES HABITACIONES y encender los semáforos", real:false },
+  { nombre:"Atención WhatsApp", fuente:"WhatsApp", estado:"revision", tarea:"Hoy 24/10: 24 chats revisados y borradores dejados en el cuadro de texto SIN enviar; los apruebas y envías tú. 3 audios de Henndryz pendientes de escuchar", real:true },
+  { nombre:"Agenda de mantenimiento", fuente:"Calendario", estado:"inactivo", tarea:"Previsto: convertir cada tarea del calendario en un vuelo del aeropuerto", real:false },
+  { nombre:"App La Tribu", fuente:"App La Tribu", estado:"inactivo", tarea:"Conectando con Supabase: incidencias, pagos, salidas y limpiezas que los inquilinos registran en la app", real:true },
+  { nombre:"Captación", fuente:"Idealista", estado:"inactivo", tarea:"Previsto: visitas y candidatos para habitaciones libres", real:false }
+];
+const PROGRAMADAS = [
+  { nombre:"Recogida de facturas Gmail → Escritorio/Facturas", cuando:"Lunes", real:true },
+  { nombre:"Actualización automática de la web (anuncios)", cuando:"Miércoles 00:00", real:true },
+  { nombre:"Factura mensual de gestión a propietarios (Odoo)", cuando:"Mensual", real:true },
+  { nombre:"Contadores Mallorca", cuando:"Lun 26 · 10:00–12:00", real:true },
+  { nombre:"Alarma Lozoya – Fuenlabrada", cuando:"Lun 26 · 09:00–13:00", real:true },
+  { nombre:"10 visitas Baleares", cuando:"Lun 26 · 17:00–20:30", real:true }
+];
+// Agenda de hoy (viernes 23), minuto del día → vuelo/furgoneta
+const HOY_TAREAS = [
+  [680,"duero1","Merche: limpieza a fondo de la ducha (Duero 1)"],[800,"segura2","Río Segura: respuesta y plan de limpieza al grupo"],[840,"segura2","Río Segura: propuesta de reunión viernes 30"],[870,"baracaldo5","Baracaldo 5: preaviso de Hugo y Juliana (30/11)"],[900,"mendoza11","Alonso de Mendoza: José quiere la hab de Javi"],[920,"extremadura1","Extremadura 1: alcachofa cambiada por Jon (9,15 €)"],[940,"monaco11","Mónaco 11: techo del baño (Naty)"]
+];
+const WHATSAPP = { sinLeer:6, llamadas:76, archivados:2, borradores:24, convencion:["Inquilino → «Nombre Hab N Calle [nº] [municipio]» (p. ej. «Hillarie Hab 3 Calle Albacete 22 Getafe»)","Propietario → «Nombre Inversor Calle(s)» (p. ej. «Álvaro Inversor Getafe Albacete y Núñez de Balboa»)","Reformista → «Reformista Calle nº» o nombre del reformista","Grupo por inversor con sus pisos: «ALBACETE – NÚÑEZ DE BALBOA – SAN MODESTO – HERRERA ORIA – RIBADAVIA» (inversor + Cristian + tú)","Grupo «Piso» por vivienda"] };
+const EVENTOS = [ // minuto del día; ayer >= 1080
+  { m:680, tipo:"whatsapp", texto:"Merche limpia a fondo la ducha de Río Duero 1 (vídeo antes/después)", ref:"duero1" },
+  { m:780, tipo:"whatsapp", texto:"Río Segura: Sergio detalla menaje roto por los obreros; plan de limpieza enviado al grupo", ref:"segura2" },
+  { m:856, tipo:"whatsapp", texto:"Río Segura: propuesta de reunión viernes 30 a las 18/19 h y reparación corriente de aire sáb 31", ref:"segura2" },
+  { m:870, tipo:"whatsapp", texto:"Baracaldo 5 H3: Hugo y Juliana avisan formalmente salida 30/11", ref:"baracaldo5" },
+  { m:900, tipo:"whatsapp", texto:"Alonso de Mendoza: José (H2) quiere la habitación de Javi cuando salga", ref:"mendoza11" },
+  { m:905, tipo:"whatsapp", texto:"24 borradores de respuesta dejados en WhatsApp, pendientes de tu OK", ref:null },
+  { m:921, tipo:"whatsapp", texto:"Álvaro (Albacete/Balboa) pide acceso beta a la Ciudad Tribu para ver sus pisos", ref:"albacete22" },
+  { m:930, tipo:"whatsapp", texto:"Laura (Mallorca/Leganés 24): tensión con Cristian; propuesta Ciudad Real preparada", ref:"leganes24" },
+  { m:600, tipo:"calendario", texto:"Visita a Plaza Río Gallego 2 (Yennyfer)", ref:"gallego2-2d" },
+  { m:660, tipo:"calendario", texto:"Brunete 6: garantía del ventilador y revisar humedades", ref:"brunete6" },
+  { m:720, tipo:"calendario", texto:"Entrega de camas en Río Gallego 2-2D", ref:"gallego2-2d" },
+  { m:750, tipo:"calendario", texto:"Murcia 12: puerta de entrada y cuerdas de tender", ref:"murcia12" },
+  { m:840, tipo:"calendario", texto:"Silla para Hillarie (Albacete 22, H3)", ref:"albacete22" },
+  { m:930, tipo:"calendario", texto:"Enchufe en Baleares 4, H2", ref:"baleares4" },
+  { m:990, tipo:"calendario", texto:"Fuga en fregadero de Río Lozoya 10 bajo", ref:"lozoya10-b" },
+  { m:1080, tipo:"calendario", texto:"Ducha de Manzanares: cambiar la goma", ref:"manzanares20" },
+  { m:1438, tipo:"drive", texto:"Ayer: ROTACIONES HABITACIONES actualizada (22 oct)", ref:null },
+  { m:1430, tipo:"drive", texto:"Ayer: Revisión de calefacción de 54 viviendas · 13 sin calefacción", ref:null },
+  { m:1300, tipo:"rotacion", texto:"Río Toro 5: publicar H3 (Antoni se queda la H2)", ref:"toro5" },
+  { m:1250, tipo:"rotacion", texto:"Alonso de Mendoza 11 H4: Javier sale a final de mes (550 €)", ref:"mendoza11" },
+  { m:1200, tipo:"rotacion", texto:"Polvoranca 6 H3: Ivanna sale, Gilber entra el 01/11", ref:"polvoranca6" },
+  { m:1150, tipo:"calendario", texto:"Ayer: 4 visitas en Plaza Río Gallego 2 (Jesús, Michelle, Yenesis, Serhii)", ref:"gallego2-2d" },
+  { m:1100, tipo:"calendario", texto:"Ayer: Electrodepot en Alpujarras 16", ref:"alpujarras16" },
+  { m:1090, tipo:"whatsapp", texto:"Ayer: WhatsApp con 47 chats sin leer · hoy quedan 6", ref:null }
+];
+
+
+/* ---------- PUESTA AL DÍA (campaña WhatsApp oct–nov 2026) + reparto legal ---------- */
+let INCIDENCIAS = [];   // las averias salen de Supabase (tabla averias)
+const RESP_BASE = {"P": "Art. 21.1 LAU: el arrendador conserva la vivienda habitable, salvo deterioro imputable al inquilino", "ID": "Art. 21.4 LAU: las pequeñas reparaciones por el desgaste del uso ordinario son del arrendatario", "IM": "Arts. 1563-1564 CC: el arrendatario responde del deterioro causado por él o por los que conviven", "O": "Art. 22 LAU: mejoras/equipamiento no obligatorios; los decide y paga el propietario si quiere", "C": "Art. 10 LPH: elementos comunes a cargo de la comunidad", "CV": "Art. 1555.2 CC: uso diligente; limpieza y convivencia corresponden a los ocupantes", "G": "Gestión contractual (no es reparación)", "M": "Ver detalle: cada partida a quien corresponda según arts. 21.1 / 21.4 LAU", "?": "Falta información"};
+const RESP_CLS = {P:'bad',ID:'warn',IM:'warn',O:'idle',C:'idle',CV:'idle',G:'idle',M:'obra','?':'idle'};
+const abierta = x => x.estado!=='hecha' && x.estado!=='resuelta' && x.estado!=='descartada';
+function flagIncidencias(){
+  VIVIENDAS.forEach(v=>v.habs.forEach(h=>{ if(h._inc){ h.estado=h._inc.estado; h.nota=h._inc.nota; } else h._inc={estado:h.estado,nota:h.nota}; }));
+  INCIDENCIAS.forEach(x=>{ if(!abierta(x)) return; const v=VIVIENDAS.find(v=>v.id===x.viv); if(!v) return; const hab=v.habs.find(h=>h.n===x.hab); if(hab && (x.urg==='alta'||x.urg==='URGENTE') && hab.estado!=='obra'){ hab.estado='incidencia'; hab.nota=(hab.nota?hab.nota+' · ':'')+'⚠ '+x.desc; } });
+}
+flagIncidencias();
+const EST_LABEL={pendiente:'Pendiente',programada:'Programada',encurso:'En curso',hecha:'Hecha',resuelta:'Resuelta',descartada:'Descartada'};
+const incDe = id => INCIDENCIAS.filter(x=>x.viv===id);
+const EST_OPTS={pendiente:'Pendiente',programada:'Programada',encurso:'En curso',hecha:'Hecha',descartada:'Descartada'};
+const incCtl = x => window.DB ? `<div class="ctl" data-inc="${esc(x.id)}"><select data-f="estado" aria-label="Estado">${Object.entries(EST_OPTS).map(([k,l])=>`<option value="${k}" ${k===(x.estado||'pendiente')?'selected':''}>${l}</option>`).join('')}</select><input type="date" data-f="fecha" value="${esc((x.fecha||'').slice(0,10))}" aria-label="Fecha prevista"><input type="time" data-f="hora" value="${esc(x.hora||'')}" aria-label="Hora"><input type="text" data-f="nota" value="${esc(x.nota||'')}" placeholder="Nota" aria-label="Nota">${x.avisar==='Sí'?`<label class="ck"><input type="checkbox" data-f="autorizado" ${x.autorizado?'checked':''}> Propietario OK</label>`:''}<button class="btn primary" data-save="${esc(x.id)}">Guardar</button>${window.MCP?`<button class="btn" data-cal="${esc(x.id)}" title="Crea la cita en el calendario de La Tribu con la fecha y hora de arriba">📅 Al calendario</button>`:''}${x.calLink?`<a class="meta" href="${esc(x.calLink)}" target="_blank" rel="noopener">ver cita</a>`:''}</div>` : '';
+async function saveInc(id, card){
+  const x=INCIDENCIAS.find(i=>i.id===id); if(!x||!window.DB) return;
+  const body={ estado:card.querySelector('[data-f=estado]').value, fecha:card.querySelector('[data-f=fecha]').value, hora:card.querySelector('[data-f=hora]').value, nota:card.querySelector('[data-f=nota]').value, at:new Date().toISOString(), por:'3d' }; const ck=card.querySelector('[data-f=autorizado]'); if(ck) body.autorizado=ck.checked;
+  try{ await DB.doc('incidencias/'+id).update(body); Object.assign(x, body); toast('Guardado'); flagIncidencias(); renderKpis(); if(typeof rebuildCity==='function') rebuildCity(); if(selected) openPanel(selected); }
+  catch(e){ toast(e&&e.code==='invalid_argument' ? 'No tienes permiso de edición (pide acceso de editor)' : 'No se pudo guardar, inténtalo de nuevo'); }
+}
+window.MANUAL=null;
+const CAL_ID="francisco.latribuinversora@gmail.com";
+const pad2=n=>String(n).padStart(2,'0'); const isoLocal=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())+':00';
+async function toCalendar3d(id, card){
+  const i=INCIDENCIAS.find(x=>x.id===id); if(!i||!window.MCP||!window.DB) return;
+  const fecha=card.querySelector('[data-f=fecha]').value, hora=card.querySelector('[data-f=hora]').value||'10:00';
+  if(!fecha) return toast('Pon primero la fecha');
+  const v=viv(i.viv); const start=new Date(fecha+'T'+hora+':00'); const end=new Date(start.getTime()+60*60000);
+  const btn=card.querySelector('[data-cal]'); btn.disabled=true; btn.textContent='Creando…';
+  const calle=v?v.nombre.replace(/^(C\/|Av\. de las|Av\.|Travesía|Plaza)\s*/,'').replace(/,.*$/,''):i.piso;
+  try{
+    const r=await MCP.callTool('Google Calendar','create_event',{ calendarId:CAL_ID, summary:`Reparación ${calle} ${i.hab}${i.inq?' ('+i.inq.split(' ')[0]+')':''}: ${(i.desc||'').slice(0,70)}`, description:`${i.desc}\n\nCategoría: ${i.cat} · Urgencia: ${i.urg} · Quién: ${i.quien} · Coste est.: ${i.coste}\nAvisar propietario: ${i.avisar} (${i.prop||''})\nDisponibilidad inquilino: ${i.disp||'—'}\n${i.nota||''}\n\nCreado desde la Ciudad Tribu 3D`, location:v?v.nombre:i.piso, startTime:isoLocal(start), endTime:isoLocal(end), timeZone:'Europe/Madrid' });
+    const p=r&&r.payload||{}; const link=p.htmlLink||(p.event&&p.event.htmlLink)||'';
+    const body={ estado:'programada', fecha, hora, calLink:link, calId:p.id||(p.event&&p.event.id)||'', at:new Date().toISOString(), por:'3d' };
+    await DB.doc('incidencias/'+id).update(body); Object.assign(i, body);
+    toast('Cita creada en el calendario de La Tribu'); flagIncidencias(); renderKpis(); if(typeof rebuildCity==='function') rebuildCity(); if(selected) openPanel(selected);
+  }catch(e){ const c=e&&e.code; toast(c==='approval_required'?'Permite el calendario y vuelve a pulsar':c==='needs_reauth'?'Reconecta Google Calendar en claude.ai':c==='server_not_connected'?'Conecta Google Calendar en claude.ai (Ajustes → Conectores)':'No se pudo crear la cita ('+(c||'error')+')'); btn.disabled=false; btn.textContent='📅 Al calendario'; }
+}
+async function saveRoom(vid, hn, form){
+  const v=viv(vid), hab=v&&v.habs.find(h=>h.n===hn); if(!hab||!window.DB) return;
+  const d={ estado:form.querySelector('[data-f=estado]').value, quien:form.querySelector('[data-f=quien]').value, nota:form.querySelector('[data-f=nota]').value, at:new Date().toISOString() };
+  try{ await DB.doc('estado/manual').update({ habs:{ [vid]:{ [hn]:d } } }); hab.estado=d.estado; hab.quien=d.quien; hab.nota=d.nota; if(hab._inc) hab._inc={estado:d.estado,nota:d.nota}; toast('Habitación actualizada'); flagIncidencias(); renderKpis(); if(typeof rebuildCity==='function') rebuildCity(); if(selected) openPanel(selected); }
+  catch(e){ toast(e&&e.code==='invalid_argument' ? 'No tienes permiso de edición (pide acceso de editor)' : 'No se pudo guardar'); }
+}
+const incHtml = xs => `<ul class="list">`+xs.map(x=>`<li><i class="${!abierta(x)?'ok':x.urg==='alta'||x.urg==='URGENTE'?'bad':x.urg==='media'?'warn':'idle'}"></i><div><b>${esc(x.hab)}${x.inq?' · '+esc(x.inq):''}</b> <span class="meta">${esc(x.cat)} · ${esc(x.urg)}${x.coste?' · coste '+esc(x.coste).toLowerCase():''}</span><br><span>${esc(x.desc)}</span><br><span class="pill ${abierta(x)?(x.estado==='programada'||x.estado==='encurso'?'warn':'idle'):'ok'}">${EST_LABEL[x.estado]||esc(x.estado||'pendiente')}${x.fecha?' · '+esc(x.fecha)+(x.hora?' '+esc(x.hora):''):''}</span><span class="pill ${RESP_CLS[x.rcod]||'idle'}" title="${esc(RESP_BASE[x.rcod]||'')}">Paga: ${esc(x.resp||'Por determinar')}</span>${incCtl(x)}${(x.fotos||[]).length?`<div class="fotos">${x.fotos.map(f=>`<a href="${esc(f.url)}" target="_blank"><img src="${esc(f.url)}" alt="${esc(f.cap||'')}" title="${esc(f.cap||'')}" loading="lazy"></a>`).join('')}</div>`:''}</div></li>`).join('')+`</ul>`;
+
+/* ---------- Helpers ---------- */
+const LVL = { ok:"ok", entrada:"ok", libre:"warn", salida:"warn", incidencia:"bad", obra:"obra" };
+const LABEL = { ok:"Ocupada", entrada:"Entrada reciente", libre:"Libre · publicar", salida:"Salida programada", incidencia:"Incidencia", obra:"En obras" };
+const AG_LEVEL = { trabajando:"ok", revision:"warn", necesita:"bad", inactivo:"idle" };
+const AG_LABEL = { trabajando:"Trabajando", revision:"Esperando tu revisión", necesita:"Te necesita", inactivo:"Previsto · sin conectar" };
+/* El parte: lo que cada agente deja escrito al terminar. Es lo que leen los demás
+   antes de ponerse a trabajar, para no repetir ni pisarse. */
+const PARTES = []; window.PARTES = PARTES;
+/* La ciudad se viste según el calendario. Regla: los adornos van en farolas,
+   tejados y figuras sueltas; NUNCA en los colores de estado (verde, ámbar, rojo,
+   naranja), que son los que dicen de un vistazo qué necesita atención. */
+const FIESTAS = {"0101":"Año Nuevo","0106":"Reyes","0501":"Día del Trabajo","1012":"Fiesta Nacional","1101":"Todos los Santos","1206":"La Constitución","1208":"La Inmaculada","1224":"Nochebuena","1225":"Navidad","1231":"Nochevieja"};
+function temporadaDe(d){
+  const mm=String(d.getMonth()+1).padStart(2,"0"), dd=String(d.getDate()).padStart(2,"0");
+  const md=mm+dd, n=+md, fiesta=FIESTAS[md]||null;
+  const entre=(a,b)=> a<=b ? (n>=a&&n<=b) : (n>=a||n<=b);
+  if(entre(1025,1102)) return {id:"halloween", nombre:fiesta||"Halloween", emoji:"🎃", fiesta};
+  if(entre(1120,106))  return {id:"navidad",   nombre:fiesta||"Navidad",   emoji:"🎄", fiesta};   // en España las luces se encienden a finales de noviembre
+  if(entre(1221,320))  return {id:"invierno",  nombre:fiesta||"Invierno",  emoji:"❄️", fiesta};
+  if(entre(321,620))   return {id:"primavera", nombre:fiesta||"Primavera", emoji:"🌸", fiesta};
+  if(entre(621,922))   return {id:"verano",    nombre:fiesta||"Verano",    emoji:"☀️", fiesta};
+  return {id:"otono", nombre:fiesta||"Otoño", emoji:"🍂", fiesta};
+}
+const TEMPORADA = temporadaDe(new Date());
+const NIEVE = TEMPORADA.id==="invierno" || TEMPORADA.id==="navidad";
+
+const fechaCorta = x => { const d = new Date(x); return isNaN(d) ? String(x||"") : d.toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); };
+const SRC = { calendario:"Calendario", drive:"Drive", rotacion:"Rotaciones", whatsapp:"WhatsApp", odoo:"Odoo", app:"App La Tribu" };
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hm = m => String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const byId = id => OBJS.find(o=>o.id===id);
+const viv = id => VIVIENDAS.find(v=>v.id===id);
+function vLevel(v){ const l=v.habs.map(h=>LVL[h.estado]); if(l.every(x=>x==="obra")) return "obra"; if(v.incidencia||l.includes("bad")) return "bad"; if(l.includes("warn")) return "warn"; return "ok"; }
+const hoyTareas = v => v.tareas.filter(t=>t[0].startsWith("24 oct"));
+const nowMadrid = () => { const d=new Date(HOY); return d.getHours()*60+d.getMinutes(); };
+let rewMin = nowMadrid();
+
+/* ---------- KPIs ---------- */
+function renderKpis(){
+  const habs = VIVIENDAS.flatMap(v=>v.habs);
+  const libres = habs.filter(h=>h.estado==="libre").length, salidas = habs.filter(h=>h.estado==="salida").length;
+  const inc = habs.filter(h=>h.estado==="incidencia").length + VIVIENDAS.filter(v=>v.incidencia).length;
+  const obras = VIVIENDAS.filter(v=>vLevel(v)==="obra").length;
+  const sinCalef = VIVIENDAS.filter(v=>/^No/.test(v.calef)).length;
+  const k = [
+    ["Viviendas", VIVIENDAS.length, ""],
+    ["Habitaciones", habs.length, ""],
+    ["Libres", libres, libres?"warn":"ok"],
+    ["Salidas próximas", salidas, salidas?"warn":"ok"],
+    ["Averías abiertas", INCIDENCIAS.filter(abierta).length, "bad"],
+    ["Hechas", INCIDENCIAS.filter(x=>!abierta(x)).length, "ok"],
+    ["Pagan inquilinos", INCIDENCIAS.filter(x=>x.rcod==="ID"||x.rcod==="IM").length, "warn"],
+    ["Paga propietario", INCIDENCIAS.filter(x=>x.rcod==="P").length, "bad"],
+    ["Mixtas / opcionales", INCIDENCIAS.filter(x=>x.rcod==="M"||x.rcod==="O").length, ""],
+    ["En obras", obras, "obra"],
+    ["Tareas hoy", HOY_TAREAS.length, ""],
+    ["Sin calefacción", sinCalef, "warn"],
+    ["WhatsApp sin leer", WHATSAPP.sinLeer, "warn"],
+    ["Borradores por aprobar", WHATSAPP.borradores, "bad"],
+    ["Incidencias en la app", (window.APP||{}).incidencias||0, ((window.APP||{}).incidencias?"bad":"ok")],
+    ["Pagos por confirmar", (window.APP||{}).pagos||0, ((window.APP||{}).pagos?"warn":"ok")]
+  ];
+  document.getElementById("kpis").innerHTML = k.map(([l,v,c])=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join("");
+}
+renderKpis();
+(function sello(){ const b=document.querySelector(".brand"); if(!b) return;
+  const s=document.createElement("small");
+  s.textContent = TEMPORADA.emoji + " " + TEMPORADA.nombre;
+  s.title = "La ciudad se viste según el calendario";
+  s.style.cssText = "padding:2px 9px;border-radius:999px;background:var(--bg2);border:1px solid var(--line)";
+  b.appendChild(s); })();
+(function clock(){ const d=new Date(HOY); document.getElementById("clock").textContent = "Madrid · " + d.toLocaleString("es-ES",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); })();
+
+</script>
 
 <script type="module">
+/* La ciudad no se dibuja hasta que hay sesion de gestion y datos de Supabase.
+   El modulo 3D (app3d.js) se importa al final a proposito: lee VIVIENDAS,
+   INCIDENCIAS y TEL del script clasico, asi que tienen que estar llenos antes. */
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 const URL_SB = 'https://pgespotdizesrmumsgwg.supabase.co';
 const KEY_SB = 'sb_publishable_jLt31sR7Of8QZfd9hEyJDw_TUJD6RSM';
 const sb = createClient(URL_SB, KEY_SB);
+window.sb = sb;
 
 const $ = s => document.querySelector(s);
-let DATOS = { pisos: [], perfiles: [], incidencias: [], pagos: [], gestion: [], habs: [] };
-let SEL = null;
+const acceso = $('#acceso'), app = document.querySelector('.app');
 
-function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.add('ver'); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove('ver'),2600); }
+/* direccion exacta en Supabase -> slug del artifact (el que casa con el callejero) */
+const SLUGS = {"Río Genil 1, 2E · Leganés": "genil1","Río Duero 1, 1B · Leganés": "duero1","Río Lozoya 10, 2º · Leganés": "lozoya10-2","Río Lozoya 10, Bajo · Leganés": "lozoya10-b","Río Toro 6, 3ºD · Leganés": "toro6","Calle Mallorca 10, 2D, Leganés": "mallorca10","Calle Castilla 24, 2D, Leganés": "castilla24","Calle Baleares 4, 4A, Leganés": "baleares4","Río Manzanares 33, 2D · Leganés": "manzanares33","Río Segura 2, 2C · Leganés": "segura2","Extremadura 1, 1D · Leganés": "extremadura1","Río Duero 67, 4ºA · Leganés": "duero67","Río Turia 16, Bajo-B · Leganés": "turia16","Calle Galicia 3, 4B, Leganés": "galicia3","Plaza Río Gallego 2, 4D · Leganés": "gallego2-4d","Río Toro 5, 3-B · Leganés": "toro5","Río Jarama 1, 4º Dcha · Leganés": "jarama1","Río Duero 20, 2D · Leganés": "duero20","Río Alberche 11, 2-2 · Leganés": "alberche11","Calle Navarra 12, 1D, Leganés": "navarra12","Río Manzanares 20, 3-D · Leganés": "manzanares20","Río Guadarrama 21, planta 2 · Leganés": "guadarrama21","Plaza Río Gallego 2, 2ºD · Leganés": "gallego2-2d","Alpujarras 16, 4A · Leganés": "alpujarras16","Calle Albacete 22, 4D · Getafe": "albacete22","Avenida de las Ciudades 78, 4-3 · Getafe": "ciudades78","Murcia 12, 3-A · Getafe": "murcia12","Travesía de Andalucía 3, bajo-G · Getafe": "andalucia3","Brunete 6, 4C · Getafe": "brunete6","Calle Alonso de Mendoza 11, 2C · Getafe": "mendoza11","Calle Humanes 4, 1A · Getafe": "humanes4","Calle Valencia 20, 4-A · Getafe": "valencia20","Calle Núñez de Balboa 56, 2-1 · Getafe": "balboa56","Titulcia 18, 1B · Getafe": "titulcia18","Jiménez e Iglesias 13, 2-B · Getafe": "jimenez13","Ribadavia 16, 3ºG · Madrid": "ribadavia16","Calle San Modesto 6, bajo D, Madrid": "sanmodesto6","Av. Cardenal de Herrera Oria 124, 2ºD, Madrid": "herreraoria124","Calle Navalmoral de la Mata 27, 4D, Madrid": "navalmoral27","Calle Baracaldo 5, planta 4, Madrid": "baracaldo5","Calle Corregidor Diego Cabeza de la Vaca 12, 3C, Madrid": "vaca12","San Mario 55, 2º Izq · Madrid": "sanmario55","Isidro Fernández 3, 1ºB · Madrid": "isidro3","Isidro Fernández 8, 3ºD · Madrid": "isidro8","Vélez Málaga 19, 4º Izq · Madrid": "velezmalaga19","Garellano 11, 3C · Madrid": "garellano11","Corte de Faraon 9, 4° derecha · Madrid": "faraon9","Calle Sevilla 2, 1B, Fuenlabrada": "sevilla2","Calle Polvoranca 6, 2A, Fuenlabrada": "polvoranca6","Calle Mónaco 11, 1C, Fuenlabrada": "monaco11"};
+
 function aviso(txt, clase){ const a=$('#avisoLogin'); a.textContent=txt; a.className='aviso '+(clase||'err'); }
-function fecha(f){ if(!f) return ''; const d=new Date(f); return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'2-digit'}); }
-function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
-/* ---------------- acceso ---------------- */
 $('#formLogin').addEventListener('submit', async e => {
   e.preventDefault();
-  const b=$('#btnEntrar'); b.disabled=true; b.textContent='Entrando…';
-  aviso('','');
-  const { error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#pass').value });
-  b.disabled=false; b.textContent='Entrar';
-  if (error) { aviso(error.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos.' : error.message); return; }
+  $('#btnEntrar').disabled = true; aviso('Entrando…','info');
+  const { error } = await sb.auth.signInWithPassword({ email:$('#email').value.trim(), password:$('#pass').value });
+  $('#btnEntrar').disabled = false;
+  if (error) return aviso('No ha entrado: ' + error.message);
   arrancar();
 });
-
 $('#btnPedirCodigo').addEventListener('click', async () => {
   const email = $('#email').value.trim();
-  if (!email) { aviso('Escribe primero tu correo.'); $('#email').focus(); return; }
-  const b = $('#btnPedirCodigo'); b.disabled = true; b.textContent = 'Enviando…';
-  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
-  b.disabled = false; b.textContent = 'Enviarme un código al correo';
-  if (error) { aviso(error.message); return; }
-  $('#zonaCodigo').style.display = 'block';
-  $('#codigo').focus();
-  aviso('Código enviado a ' + email + '. Mira el correo (y la carpeta de spam).', 'info');
+  if (!email) return aviso('Escribe primero tu correo.');
+  $('#btnPedirCodigo').disabled = true;
+  const { error } = await sb.auth.signInWithOtp({ email, options:{ shouldCreateUser:false } });
+  $('#btnPedirCodigo').disabled = false;
+  if (error) return aviso('No he podido enviarlo: ' + error.message);
+  $('#zonaCodigo').hidden = false;
+  aviso('Código enviado a ' + email + '. Mira el correo.','info');
 });
-
 $('#btnValidar').addEventListener('click', async () => {
-  const email = $('#email').value.trim();
-  const token = ($('#codigo').value || '').replace(/\s/g,'');
-  if (!token) { $('#codigo').focus(); return; }
-  const b = $('#btnValidar'); b.disabled = true; b.textContent = 'Comprobando…';
-  const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
-  b.disabled = false; b.textContent = 'Validar código';
-  if (error) { aviso('Ese código no vale: ' + error.message); return; }
+  const { error } = await sb.auth.verifyOtp({ email:$('#email').value.trim(), token:$('#codigo').value.trim(), type:'email' });
+  if (error) return aviso('Código no válido: ' + error.message);
   arrancar();
 });
 
-$('#codigo') && $('#codigo').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnValidar').click(); });
-
-$('#btnSalir').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
-$('#btnRecargar').addEventListener('click', () => cargar(true));
-
-async function esGestion(){
-  const r = await sb.rpc('is_gestion');
-  if (!r.error && typeof r.data === 'boolean') return r.data;
-  const c = await sb.from('properties').select('id', { count:'exact', head:true });
-  return (c.count || 0) > 20;
-}
-
+let arrancada = false;
 async function arrancar(){
-  const { data:{ session } } = await sb.auth.getSession();
-  if (!session) return;
-  if (!(await esGestion())) {
-    await sb.auth.signOut();
-    aviso('Esa cuenta no es de gestión. La Ciudad es solo para el equipo.');
-    return;
-  }
-  $('#quien').textContent = session.user.email;
-  $('#acceso').style.display='none';
-  $('#app').style.display='grid';
-  cargar();
-}
-
-/* ---------------- datos ---------------- */
-async function cargar(manual){
-  const [pisos, perfiles, incidencias, pagos, gestion, habs] = await Promise.all([
-    sb.from('properties').select('id,location,city,street,street_number,floor_door,rooms').eq('is_demo', false).order('city').order('location'),
-    sb.from('profiles').select('id,name,room_number,property_id,role').eq('role','tenant'),
-    sb.from('incidents').select('id,property_id,room_number,type,description,status,created_at,resolved_at,staff_update,staff_update_at').order('created_at',{ascending:false}),
-    sb.from('payments').select('id,property_id,room_number,month,amount,status,notified_at').order('notified_at',{ascending:false}),
-    sb.from('property_gestion').select('property_id,owner_name,drive_folder,heating,note'),
-    sb.from('room_occupancy').select('property_id,room_number,occupant,status,note,phone').order('room_number')
-  ]);
-  for (const r of [pisos, perfiles, incidencias, pagos, gestion, habs]) if (r.error) { toast('Error: '+r.error.message); return; }
-  // Solo pisos reales: las incidencias y los pagos de los pisos de prueba no cuentan.
-  const reales = new Set((pisos.data||[]).map(p=>p.id));
-  DATOS = {
-    pisos: pisos.data,
-    perfiles: (perfiles.data||[]).filter(x=>reales.has(x.property_id)),
-    incidencias: (incidencias.data||[]).filter(x=>reales.has(x.property_id)),
-    pagos: (pagos.data||[]).filter(x=>reales.has(x.property_id)),
-    gestion: (gestion.data||[]).filter(x=>reales.has(x.property_id)),
-    habs: (habs.data||[]).filter(x=>reales.has(x.property_id))
-  };
-  pintarCiudad(); pintarKpis();
-  if (SEL) abrir(SEL);
-  if (manual) toast('Actualizado');
-}
-
-const EST = { ok:'ocupada', entrada:'entra', salida:'sale', libre:'libre', incidencia:'incidencia', obra:'en obras' };
-const abiertas = id => DATOS.incidencias.filter(i => i.property_id===id && i.status!=='resolved');
-const pendientes = id => DATOS.pagos.filter(p => p.property_id===id && p.status==='pending');
-
-function pintarKpis(){
-  const inc = DATOS.incidencias.filter(i=>i.status!=='resolved').length;
-  const pag = DATOS.pagos.filter(p=>p.status==='pending').length;
-  const habs = DATOS.pisos.reduce((a,p)=>a+(p.rooms||0),0);
-  const libres  = DATOS.habs.filter(h=>h.status==='libre').length;
-  const salidas = DATOS.habs.filter(h=>h.status==='salida').length;
-  const sinNadie = DATOS.habs.filter(h=>!h.occupant && h.status!=='libre').length;
-  $('#kpis').innerHTML =
-    '<div class="kpi"><b>'+DATOS.pisos.length+'</b><span>pisos</span></div>'+
-    '<div class="kpi"><b>'+habs+'</b><span>habitaciones</span></div>'+
-    '<div class="kpi '+(libres?'warn':'ok')+'"><b>'+libres+'</b><span>libres</span></div>'+
-    '<div class="kpi '+(salidas?'warn':'ok')+'"><b>'+salidas+'</b><span>salidas previstas</span></div>'+
-    '<div class="kpi '+(inc?'bad':'ok')+'"><b>'+inc+'</b><span>incidencias abiertas</span></div>'+
-    '<div class="kpi '+(pag?'warn':'ok')+'"><b>'+pag+'</b><span>pagos pendientes</span></div>'+
-    (sinNadie?'<div class="kpi warn"><b>'+sinNadie+'</b><span>sin saber quién vive</span></div>':'');
-}
-
-function pintarCiudad(){
-  const porCiudad = {};
-  for (const p of DATOS.pisos) (porCiudad[p.city || 'Sin ciudad'] ||= []).push(p);
-  let html='';
-  for (const ciudad of Object.keys(porCiudad).sort()){
-    const lista = porCiudad[ciudad];
-    const inc = lista.reduce((a,p)=>a+abiertas(p.id).length,0);
-    const pag = lista.reduce((a,p)=>a+pendientes(p.id).length,0);
-    const ids = new Set(lista.map(p=>p.id));
-    const lib = DATOS.habs.filter(h=>ids.has(h.property_id)&&h.status==='libre').length;
-    html += '<section class="distrito"><h2>'+esc(ciudad)+'</h2><p class="dsub">'+lista.length+' pisos · '+
-            lista.reduce((a,p)=>a+(p.rooms||0),0)+' habitaciones'+
-            (inc?' · '+inc+' incidencias':'')+(pag?' · '+pag+' pagos pendientes':'')+
-            (lib?' · '+lib+' libres':'')+'</p><div class="manzana">';
-    for (const p of lista){
-      const nInc = abiertas(p.id).length, nPag = pendientes(p.id).length;
-      const hs   = DATOS.habs.filter(x=>x.property_id===p.id);
-      const nMal = hs.filter(x=>x.status==='incidencia'||x.status==='obra').length;
-      const nAvi = hs.filter(x=>x.status==='libre'||x.status==='salida').length;
-      const estado = (nInc||nMal) ? 'bad' : ((nPag||nAvi) ? 'warn' : 'ok');
-      const plantas = Math.max(2, Math.min(p.rooms||3, 6));
-      html += '<button class="edif'+(SEL===p.id?' sel':'')+'" data-id="'+p.id+'" title="'+esc(p.location)+'">'+
-              '<div class="torre"><div class="faro '+estado+'"></div><div class="tejado"></div>'+
-              '<div class="pisos">'+'<div class="piso"></div>'.repeat(plantas)+'</div><div class="base"></div></div>'+
-              '<div class="eti">'+esc((p.street||p.location||'').slice(0,18))+'<br>'+esc(p.street_number||'')+'</div></button>';
+  if (arrancada) return; arrancada = true;
+  aviso('Cargando la ciudad…','info');
+  try{
+    const datos = await traerTodo();
+    if (!datos.pisos.length){
+      arrancada = false;
+      return aviso('Tu cuenta ha entrado, pero no ve ningún piso. Esta página es solo para gestión.');
     }
-    html += '</div></section>';
+    montarDatos(datos);
+    acceso.hidden = true; app.hidden = false;
+    const { data:{ user } } = await sb.auth.getUser();
+    const salir = document.createElement('button');
+    salir.id='salirCiudad'; salir.textContent='Salir';
+    salir.onclick = async () => { await sb.auth.signOut(); location.reload(); };
+    document.body.appendChild(salir);
+    document.getElementById('clock').textContent =
+      'Madrid · ' + new Date().toLocaleString('es-ES',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) +
+      ' · ' + (user?.email || '');
+    await import('./app3d.js');
+  }catch(e){
+    arrancada = false;
+    aviso('No he podido cargar los datos: ' + (e.message || e));
   }
-  $('#ciudad').innerHTML = html;
-  $('#ciudad').querySelectorAll('.edif').forEach(b => b.addEventListener('click', ()=>abrir(b.dataset.id)));
 }
 
-/* ---------------- panel ---------------- */
-function abrir(id){
-  SEL = id;
-  $('#ciudad').querySelectorAll('.edif').forEach(b=>b.classList.toggle('sel', b.dataset.id===id));
-  const p = DATOS.pisos.find(x=>x.id===id); if(!p) return;
-  const inq = DATOS.perfiles.filter(x=>x.property_id===id);
-  const inc = DATOS.incidencias.filter(i=>i.property_id===id);
-  const abis = inc.filter(i=>i.status!=='resolved');
-  const pags = DATOS.pagos.filter(x=>x.property_id===id);
-  const pend = pags.filter(x=>x.status==='pending');
-
-  const g  = DATOS.gestion.find(x=>x.property_id===id) || {};
-  const oc = DATOS.habs.filter(x=>x.property_id===id);
-
-  let h = '<h3>'+esc(p.street||p.location)+' '+esc(p.street_number||'')+'</h3>'+
-          '<p class="dir">'+esc(p.floor_door||'')+(p.floor_door?' · ':'')+esc(p.city||'')+' · '+(p.rooms||0)+' habitaciones</p>';
-
-  const datos = [];
-  if (g.owner_name)   datos.push('<span class="dato"><b>Propietario</b> '+esc(g.owner_name)+'</span>');
-  if (g.heating)      datos.push('<span class="dato"><b>Calefacción</b> '+esc(g.heating)+'</span>');
-  if (g.drive_folder) datos.push('<a class="dato" href="'+esc(g.drive_folder)+'" target="_blank" rel="noreferrer"><b>Drive</b> abrir carpeta ↗</a>');
-  if (datos.length) h += '<div class="datos">'+datos.join('')+'</div>';
-  if (g.note) h += '<p class="notapiso">'+esc(g.note)+'</p>';
-
-  h += '<div class="sec"><h4>Habitaciones</h4><div class="habs">';
-  for (let n=1; n<=(p.rooms||0); n++){
-    const o = oc.find(x=>x.room_number===n) || {};
-    const q = inq.find(x=>x.room_number===n);
-    const est = o.status || (q ? 'ok' : 'libre');
-    const quien = o.occupant || (q ? q.name : '');
-    h += '<div class="hab '+est+'">'+
-         '<div class="habcab"><b>H'+n+'</b><span class="chip '+est+'">'+EST[est]+'</span>'+
-           (q ? '<span class="app" title="Tiene cuenta en la app">app</span>' : '')+'</div>'+
-         '<div class="quien">'+(quien ? esc(quien) : '<em>sin inquilino</em>')+'</div>'+
-         (o.note  ? '<div class="habnota">'+esc(o.note)+'</div>' : '')+
-         (o.phone ? '<a class="wa" href="https://wa.me/'+esc(o.phone)+'" target="_blank" rel="noreferrer">WhatsApp</a>' : '')+
-         '</div>';
-  }
-  h += '</div></div>';
-
-  h += '<div class="sec"><h4>Incidencias abiertas'+(abis.length?' ('+abis.length+')':'')+'</h4>';
-  if (!abis.length) h += '<p class="vacio" style="padding:14px 0">Ninguna abierta. 👌</p>';
-  for (const i of abis){
-    h += '<div class="item"><div class="cab"><span class="tipo">'+esc(i.type)+'</span><span class="chip bad">abierta</span>'+
-         '<span class="fecha">'+fecha(i.created_at)+'</span></div>'+
-         '<div class="txt">'+esc(i.description||'(sin descripción)')+'</div>'+
-         '<div class="meta">Habitación '+(i.room_number||'?')+(i.staff_update?' · último avance: “'+esc(i.staff_update)+'”':' · sin avances todavía')+'</div>'+
-         '<textarea class="campo" id="av_'+i.id+'" placeholder="Escribe un avance: «he llamado al fontanero, viene el jueves»"></textarea>'+
-         '<div class="acc"><button class="prim" data-av="'+i.id+'">Enviar avance</button>'+
-         '<button data-cerrar="'+i.id+'">Marcar resuelta</button></div></div>';
-  }
-  h += '</div>';
-
-  h += '<div class="sec"><h4>Pagos pendientes'+(pend.length?' ('+pend.length+')':'')+'</h4>';
-  if (!pend.length) h += '<p class="vacio" style="padding:14px 0">Ninguno pendiente.</p>';
-  for (const g of pend){
-    h += '<div class="item"><div class="cab"><span class="tipo">'+esc(g.month)+'</span><span class="chip warn">pendiente</span>'+
-         '<span class="fecha">'+fecha(g.notified_at)+'</span></div>'+
-         '<div class="txt">'+esc(g.amount)+' € · habitación '+(g.room_number||'?')+'</div>'+
-         '<div class="acc"><button class="prim" data-cobrado="'+g.id+'">Marcar cobrado</button>'+
-         '<button data-rechazar="'+g.id+'">No me consta</button></div></div>';
-  }
-  h += '</div>';
-
-  // Lo resuelto y lo ya cobrado sale del panel: queda plegado en el historial,
-  // para que lo que se ve de un vistazo sea solo lo que pide accion.
-  const resueltas = inc.filter(i=>i.status==='resolved');
-  const cobrados  = pags.filter(x=>x.status!=='pending');
-  if (resueltas.length || cobrados.length){
-    h += '<details class="hist"><summary>Historial del piso ('+(resueltas.length+cobrados.length)+')</summary>';
-    for (const i of resueltas)
-      h += '<div class="item"><div class="cab"><span class="tipo">'+esc(i.type)+'</span><span class="chip ok">resuelta</span>'+
-           '<span class="fecha">'+fecha(i.resolved_at||i.created_at)+'</span></div><div class="txt">'+esc(i.description||'')+'</div>'+
-           (i.staff_update?'<div class="meta">Último avance: “'+esc(i.staff_update)+'”</div>':'')+'</div>';
-    for (const g of cobrados)
-      h += '<div class="item"><div class="cab"><span class="tipo">'+esc(g.month)+'</span><span class="chip ok">'+esc(g.status==='confirmed'?'cobrado':g.status)+'</span>'+
-           '<span class="fecha">'+fecha(g.notified_at)+'</span></div>'+
-           '<div class="txt">'+esc(g.amount)+' € · habitación '+(g.room_number||'?')+'</div></div>';
-    h += '</details>';
-  }
-
-  $('#panel').innerHTML = h;
-  $('#panel').querySelectorAll('[data-av]').forEach(b=>b.addEventListener('click',()=>avance(b.dataset.av,b)));
-  $('#panel').querySelectorAll('[data-cerrar]').forEach(b=>b.addEventListener('click',()=>cerrar(b.dataset.cerrar,b)));
-  $('#panel').querySelectorAll('[data-cobrado]').forEach(b=>b.addEventListener('click',()=>pago(b.dataset.cobrado,'confirmed',b)));
-  $('#panel').querySelectorAll('[data-rechazar]').forEach(b=>b.addEventListener('click',()=>pago(b.dataset.rechazar,'rejected',b)));
+async function traerTodo(){
+  const [pisos, gestion, habs, avs, incs, pagos] = await Promise.all([
+    sb.from('properties').select('id,location,city,rooms').eq('is_demo', false).order('location'),
+    sb.from('property_gestion').select('property_id,owner_name,drive_folder,heating,note'),
+    sb.from('room_occupancy').select('property_id,room_number,occupant,status,note,phone').order('room_number'),
+    sb.from('averias').select('id,property_id,habitacion,room_number,inquilino,descripcion,categoria,urgencia,lo_hace,coste,estado,fecha_prevista,paga,paga_texto,nota'),
+    sb.from('incidents').select('id,property_id,room_number,type,description,status,created_at'),
+    sb.from('payments').select('id,property_id,room_number,month,amount,status')
+  ]);
+  for (const r of [pisos,gestion,habs,avs,incs,pagos]) if (r.error) throw r.error;
+  return { pisos:pisos.data||[], gestion:gestion.data||[], habs:habs.data||[],
+           avs:avs.data||[], incs:incs.data||[], pagos:pagos.data||[] };
 }
 
-/* ---------------- escribir ---------------- */
-async function avance(id, btn){
-  const t = $('#av_'+id); const msg = (t.value||'').trim();
-  if (!msg) { toast('Escribe algo primero'); t.focus(); return; }
-  btn.disabled = true; btn.textContent = 'Enviando…';
-  const { data:{ user } } = await sb.auth.getUser();
-  const { error } = await sb.from('incident_updates').insert({ incident_id:id, author_id:user.id, message:msg });
-  btn.disabled = false; btn.textContent = 'Enviar avance';
-  if (error) { toast('No se pudo: '+error.message); return; }
-  toast('Avance enviado · les llega al móvil');
-  cargar();
-}
-async function cerrar(id, btn){
-  if (!confirm('¿Marcar esta incidencia como resuelta?')) return;
-  btn.disabled = true;
-  const { error } = await sb.from('incidents').update({ status:'resolved', resolved_at:new Date().toISOString() }).eq('id', id);
-  btn.disabled = false;
-  if (error) { toast('No se pudo: '+error.message); return; }
-  toast('Incidencia resuelta'); cargar();
-}
-async function pago(id, estado, btn){
-  const txt = estado==='confirmed' ? '¿Marcar este pago como cobrado?' : '¿Marcar que este pago NO te consta?';
-  if (!confirm(txt)) return;
-  btn.disabled = true;
-  const campos = { status: estado };
-  if (estado==='confirmed') campos.confirmed_at = new Date().toISOString();
-  const { error } = await sb.from('payments').update(campos).eq('id', id);
-  btn.disabled = false;
-  if (error) { toast('No se pudo: '+error.message); return; }
-  toast(estado==='confirmed' ? 'Pago marcado como cobrado' : 'Pago marcado como no recibido');
-  cargar();
+function montarDatos(d){
+  const ges  = Object.fromEntries(d.gestion.map(g => [g.property_id, g]));
+  const porPiso = {};
+  for (const h of d.habs) (porPiso[h.property_id] = porPiso[h.property_id] || []).push(h);
+
+  const slugDe = {};            // property_id -> slug
+  VIVIENDAS.length = 0;
+  for (const p of d.pisos){
+    const slug = SLUGS[p.location];
+    if (!slug) continue;        // piso sin sitio en el callejero: fuera, no inventamos
+    slugDe[p.id] = slug;
+    const g  = ges[p.id] || {};
+    const hs = (porPiso[p.id] || []).slice().sort((a,b)=>(a.room_number||0)-(b.room_number||0));
+    const habs = hs.length
+      ? hs.map(h => H('H'+h.room_number, h.status || (h.occupant?'ok':'libre'), h.occupant||'', h.note||''))
+      : def(p.rooms || 4, 'ok');
+    hs.forEach(h => { if (h.phone) TEL[slug+'|H'+h.room_number] = String(h.phone).replace(/\D/g,''); });
+    const nombre = String(p.location).split(' · ')[0];
+    VIVIENDAS.push(V(slug, nombre, p.city || 'Madrid', g.owner_name || 'Por confirmar', {
+      habs,
+      calef: g.heating || 'Sí',
+      nota:  g.note || '',
+      drive: g.drive_folder || ''
+    }));
+  }
+
+  INCIDENCIAS.length = 0;
+  for (const a of d.avs){
+    const slug = slugDe[a.property_id]; if (!slug) continue;
+    const v = VIVIENDAS.find(x => x.id === slug);
+    INCIDENCIAS.push({
+      id:a.id, viv:slug, piso:(v&&v.nombre)||'', hab:a.habitacion||'', inq:a.inquilino||'',
+      desc:a.descripcion||'', cat:a.categoria||'', urg:a.urgencia||'media',
+      quien:a.lo_hace||'', coste:a.coste||'', avisar:'', disp:'',
+      nota:a.nota||'', estado:a.estado||'pendiente',
+      rcod:a.paga||'?', resp:a.paga_texto||'', rdet:''
+    });
+  }
+
+  /* lo que llega de la app de inquilinos: incidencias abiertas y pagos sin confirmar */
+  window.APP_LA_TRIBU = {
+    incidencias: d.incs.filter(i => i.status !== 'resolved').map(i => ({
+      id:i.id, viv:slugDe[i.property_id]||'', hab:i.room_number?'H'+i.room_number:'',
+      desc:i.description||i.type||'', cuando:i.created_at })),
+    pagos: d.pagos.filter(p => p.status === 'pending').map(p => ({
+      id:p.id, viv:slugDe[p.property_id]||'', hab:p.room_number?'H'+p.room_number:'',
+      mes:p.month, importe:p.amount }))
+  };
 }
 
-/* sesión ya abierta */
 sb.auth.getSession().then(({ data:{ session } }) => { if (session) arrancar(); });
 </script>
-</body>
-</html>
+
+</body></html>
