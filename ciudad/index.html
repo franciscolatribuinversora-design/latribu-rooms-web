@@ -23,6 +23,26 @@
 .aviso.info{display:block;background:rgba(47,148,96,.12);color:var(--ok);border:1px solid rgba(47,148,96,.3)}
 #salirCiudad{position:fixed;right:14px;top:9px;z-index:12;font-size:12px;color:var(--mute);
              border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--card)}
+
+/* El chip de quien paga, ahora se puede cambiar. El <select> nativo se ensancha
+   hasta su opcion mas larga, asi que no sirve de chip: va invisible ENCIMA de la
+   pildora de siempre. Asi el ancho lo manda el texto, el color sigue siendo la
+   senal de un vistazo, y el desplegable es el del sistema (y el del teclado). */
+.pagasel{position:relative;display:inline-flex;align-items:center;max-width:100%;
+         padding:3px 21px 3px 9px;border-radius:10px;margin:0 4px 4px 0;
+         font-size:11.5px;font-weight:600;letter-spacing:.02em;color:#fff}
+.pagasel .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pagasel::after{content:"▾";position:absolute;right:8px;font-size:9px;opacity:.85;pointer-events:none}
+.pagasel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;
+                font:inherit;border:0;appearance:none;-webkit-appearance:none}
+.pagasel:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.pagasel.ok{background:var(--ok)}
+.pagasel.warn{background:var(--warn);color:#2a2000}
+.pagasel.bad{background:var(--bad)}
+.pagasel.idle{background:var(--idle)}
+.pagasel.obra{background:var(--obra)}
+.pagasel.guardando{opacity:.5}
+.pagasel.guardando select{cursor:progress}
 </style>
 </head><body>
 <title>Ciudad Tribu 3D</title>
@@ -237,6 +257,23 @@ const EVENTOS = [];   // la foto de octubre no viaja en el HTML publico
 let INCIDENCIAS = [];   // las averias salen de Supabase (tabla averias)
 const RESP_BASE = {"P": "Art. 21.1 LAU: el arrendador conserva la vivienda habitable, salvo deterioro imputable al inquilino", "ID": "Art. 21.4 LAU: las pequeñas reparaciones por el desgaste del uso ordinario son del arrendatario", "IM": "Arts. 1563-1564 CC: el arrendatario responde del deterioro causado por él o por los que conviven", "O": "Art. 22 LAU: mejoras/equipamiento no obligatorios; los decide y paga el propietario si quiere", "C": "Art. 10 LPH: elementos comunes a cargo de la comunidad", "CV": "Art. 1555.2 CC: uso diligente; limpieza y convivencia corresponden a los ocupantes", "G": "Gestión contractual (no es reparación)", "M": "Ver detalle: cada partida a quien corresponda según arts. 21.1 / 21.4 LAU", "?": "Falta información"};
 const RESP_CLS = {P:'bad',ID:'warn',IM:'warn',O:'idle',C:'idle',CV:'idle',G:'idle',M:'obra','?':'idle'};
+const CARGO_OPTS = {propietario:'Propietario', inquilino:'Inquilino', '':'Sin decidir'};
+const CARGO_CLS  = {propietario:'bad', inquilino:'warn', '':'idle'};
+const cargoHtml = x => { const c = x.cargo || '', cls = CARGO_CLS[c]||'idle', texto = CARGO_OPTS[c]||'Sin decidir';
+  if(!window.guardarCargo) return `<span class="pill ${cls}">Paga: ${esc(texto)}</span>`;
+  return `<span class="pagasel ${cls}" title="Quién paga esta incidencia. Solo lo ve gestión."><span class="txt">Paga: ${esc(texto)}</span>`
+    + `<select data-cargo="${esc(x.id)}" aria-label="Quién paga esta incidencia. Ahora: ${esc(texto)}">`
+    + Object.entries(CARGO_OPTS).map(([k,l])=>`<option value="${k}"${k===c?' selected':''}>${l}</option>`).join('')
+    + `</select></span>`; };
+const appIncHtml = xs => `<ul class="list">`+xs.map(x=>`<li><i class="${x.estado==='resolved'?'ok':x.estado==='in_progress'?'warn':'bad'}"></i><div><b>${esc(x.hab||'El piso')}</b> <span class="meta">${esc(x.tipo||'')}${x.cuando?' · '+esc(fechaCorta(x.cuando)):''}</span><br><span>${esc(x.desc)}</span><br>${cargoHtml(x)}</div></li>`).join('')+`</ul>`;
+const PAGA_OPTS = {P:'Propietario', ID:'Inquilino (desgaste por uso)', M:'Mixta', O:'Propietario (opcional)', C:'Comunidad', CV:'Inquilinos (convivencia)', G:'Gestión', '?':'Por determinar'};
+const pagaHtml = x => { const cod = x.rcod || '?', cls = RESP_CLS[cod]||'idle', tit = esc(RESP_BASE[cod]||'');
+  const texto = esc(x.resp || PAGA_OPTS[cod] || 'Por determinar');
+  if(!window.guardarPaga || !PAGA_OPTS[cod]) return `<span class="pill ${cls}" title="${tit}">Paga: ${texto}</span>`;
+  return `<span class="pagasel ${cls}" title="${tit}"><span class="txt">Paga: ${texto}</span>`
+    + `<select data-paga="${esc(x.id)}" aria-label="Quién paga esta avería. Ahora: ${texto}">`
+    + Object.entries(PAGA_OPTS).map(([k,l])=>`<option value="${k}"${k===cod?' selected':''}>${l}</option>`).join('')
+    + `</select></span>`; };
 const abierta = x => x.estado!=='hecha' && x.estado!=='resuelta' && x.estado!=='descartada';
 function flagIncidencias(){
   VIVIENDAS.forEach(v=>v.habs.forEach(h=>{ if(h._inc){ h.estado=h._inc.estado; h.nota=h._inc.nota; } else h._inc={estado:h.estado,nota:h.nota}; }));
@@ -277,7 +314,7 @@ async function saveRoom(vid, hn, form){
   try{ await DB.doc('estado/manual').update({ habs:{ [vid]:{ [hn]:d } } }); hab.estado=d.estado; hab.quien=d.quien; hab.nota=d.nota; if(hab._inc) hab._inc={estado:d.estado,nota:d.nota}; toast('Habitación actualizada'); flagIncidencias(); renderKpis(); if(typeof rebuildCity==='function') rebuildCity(); if(selected) openPanel(selected); }
   catch(e){ toast(e&&e.code==='invalid_argument' ? 'No tienes permiso de edición (pide acceso de editor)' : 'No se pudo guardar'); }
 }
-const incHtml = xs => `<ul class="list">`+xs.map(x=>`<li><i class="${!abierta(x)?'ok':x.urg==='alta'||x.urg==='URGENTE'?'bad':x.urg==='media'?'warn':'idle'}"></i><div><b>${esc(x.hab)}${x.inq?' · '+esc(x.inq):''}</b> <span class="meta">${esc(x.cat)} · ${esc(x.urg)}${x.coste?' · coste '+esc(x.coste).toLowerCase():''}</span><br><span>${esc(x.desc)}</span><br><span class="pill ${abierta(x)?(x.estado==='programada'||x.estado==='encurso'?'warn':'idle'):'ok'}">${EST_LABEL[x.estado]||esc(x.estado||'pendiente')}${x.fecha?' · '+esc(x.fecha)+(x.hora?' '+esc(x.hora):''):''}</span><span class="pill ${RESP_CLS[x.rcod]||'idle'}" title="${esc(RESP_BASE[x.rcod]||'')}">Paga: ${esc(x.resp||'Por determinar')}</span>${incCtl(x)}${(x.fotos||[]).length?`<div class="fotos">${x.fotos.map(f=>`<a href="${esc(f.url)}" target="_blank"><img src="${esc(f.url)}" alt="${esc(f.cap||'')}" title="${esc(f.cap||'')}" loading="lazy"></a>`).join('')}</div>`:''}</div></li>`).join('')+`</ul>`;
+const incHtml = xs => `<ul class="list">`+xs.map(x=>`<li><i class="${!abierta(x)?'ok':x.urg==='alta'||x.urg==='URGENTE'?'bad':x.urg==='media'?'warn':'idle'}"></i><div><b>${esc(x.hab)}${x.inq?' · '+esc(x.inq):''}</b> <span class="meta">${esc(x.cat)} · ${esc(x.urg)}${x.coste?' · coste '+esc(x.coste).toLowerCase():''}</span><br><span>${esc(x.desc)}</span><br><span class="pill ${abierta(x)?(x.estado==='programada'||x.estado==='encurso'?'warn':'idle'):'ok'}">${EST_LABEL[x.estado]||esc(x.estado||'pendiente')}${x.fecha?' · '+esc(x.fecha)+(x.hora?' '+esc(x.hora):''):''}</span>${pagaHtml(x)}${incCtl(x)}${(x.fotos||[]).length?`<div class="fotos">${x.fotos.map(f=>`<a href="${esc(f.url)}" target="_blank"><img src="${esc(f.url)}" alt="${esc(f.cap||'')}" title="${esc(f.cap||'')}" loading="lazy"></a>`).join('')}</div>`:''}</div></li>`).join('')+`</ul>`;
 
 /* ---------- Helpers ---------- */
 const LVL = { ok:"ok", entrada:"ok", libre:"warn", salida:"warn", incidencia:"bad", obra:"obra" };
@@ -361,6 +398,7 @@ const URL_SB = 'https://pgespotdizesrmumsgwg.supabase.co';
 const KEY_SB = 'sb_publishable_jLt31sR7Of8QZfd9hEyJDw_TUJD6RSM';
 const sb = createClient(URL_SB, KEY_SB);
 window.sb = sb;
+let yo = null;   // quien esta mirando: queda firmado en lo que decide
 
 const $ = s => document.querySelector(s);
 const acceso = $('#acceso'), app = document.querySelector('.app');
@@ -407,6 +445,7 @@ async function arrancar(){
     montarDatos(datos);
     acceso.hidden = true; app.hidden = false;
     const { data:{ user } } = await sb.auth.getUser();
+    yo = (user && user.id) || null;
     const salir = document.createElement('button');
     salir.id='salirCiudad'; salir.textContent='Salir';
     salir.onclick = async () => { await sb.auth.signOut(); location.reload(); };
@@ -422,17 +461,23 @@ async function arrancar(){
 }
 
 async function traerTodo(){
-  const [pisos, gestion, habs, avs, incs, pagos] = await Promise.all([
+  const [pisos, gestion, habs, avs, incs, pagos, cargos] = await Promise.all([
     sb.from('properties').select('id,location,city,rooms').eq('is_demo', false).order('location'),
     sb.from('property_gestion').select('property_id,owner_name,drive_folder,heating,note'),
     sb.from('room_occupancy').select('property_id,room_number,occupant,status,note,phone').order('room_number'),
     sb.from('averias').select('id,property_id,habitacion,room_number,inquilino,descripcion,categoria,urgencia,lo_hace,coste,estado,fecha_prevista,paga,paga_texto,nota'),
     sb.from('incidents').select('id,property_id,room_number,type,description,status,created_at'),
-    sb.from('payments').select('id,property_id,room_number,month,amount,status')
+    sb.from('payments').select('id,property_id,room_number,month,amount,status'),
+    sb.from('incident_charge').select('incident_id,charged_to')
   ]);
   for (const r of [pisos,gestion,habs,avs,incs,pagos]) if (r.error) throw r.error;
+  /* incident_charge aparte, y a proposito: si un dia esa tabla no esta o la RLS
+     cambia, la ciudad entera no puede dejar de dibujarse por eso. Se queda sin
+     la decision de quien paga, que es un dato de mas, no la ciudad. */
+  if (cargos.error) console.warn('Sin incident_charge:', cargos.error.message);
   return { pisos:pisos.data||[], gestion:gestion.data||[], habs:habs.data||[],
-           avs:avs.data||[], incs:incs.data||[], pagos:pagos.data||[] };
+           avs:avs.data||[], incs:incs.data||[], pagos:pagos.data||[],
+           cargos: cargos.error ? [] : (cargos.data||[]) };
 }
 
 function montarDatos(d){
@@ -477,15 +522,104 @@ function montarDatos(d){
   /* lo que llega de la app de inquilinos: incidencias abiertas y pagos sin confirmar */
   window.APP = { incidencias: d.incs.filter(i => i.status !== 'resolved').length,
                  pagos:       d.pagos.filter(p => p.status === 'pending').length };
+  const cargoDe = Object.fromEntries((d.cargos||[]).map(c => [c.incident_id, c.charged_to]));
   window.APP_LA_TRIBU = {
     incidencias: d.incs.filter(i => i.status !== 'resolved').map(i => ({
       id:i.id, viv:slugDe[i.property_id]||'', hab:i.room_number?'H'+i.room_number:'',
-      desc:i.description||i.type||'', cuando:i.created_at })),
+      tipo:i.type||'', estado:i.status||'', desc:i.description||i.type||'',
+      cuando:i.created_at, cargo: cargoDe[i.id] || '' })),
     pagos: d.pagos.filter(p => p.status === 'pending').map(p => ({
       id:p.id, viv:slugDe[p.property_id]||'', hab:p.room_number?'H'+p.room_number:'',
       mes:p.month, importe:p.amount }))
   };
 }
+
+/* ---------------------------------------------------------------------------
+   Lo unico que esta pagina escribe: a quien le toca pagar cada averia.
+   Va con la sesion del que esta mirando, asi que la RLS de gestion de v52
+   decide si puede o no. Si Supabase dice no, el desplegable vuelve a su sitio
+   y se cuenta por que: no se finge que se ha guardado.
+   --------------------------------------------------------------------------- */
+const PAGA_TEXTO = { P:'Propietario', ID:'Inquilino (desgaste por uso)', M:'Mixta',
+  O:'Propietario (opcional)', C:'Comunidad', CV:'Inquilinos (convivencia)',
+  G:'Gestión', '?':'Por determinar' };
+
+/* El toast de la ciudad vive dentro de app3d.js, que es un modulo: desde aqui
+   "toast" no es una funcion, es el propio <div id="toast">. Asi que este
+   cargador se avisa solo, moviendo ese div igual que lo mueve el modulo. */
+function avisoFlotante(msg){
+  const t = document.getElementById('toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3400);
+}
+
+window.guardarPaga = async function(id, cod, caja){
+  const x = INCIDENCIAS.find(i => i.id === id);
+  if (!x || !PAGA_TEXTO[cod] || x.rcod === cod) return;
+  const antes = x.rcod;
+  const fila = { paga:cod, paga_texto:PAGA_TEXTO[cod], updated_at:new Date().toISOString() };
+  if (yo) fila.updated_by = yo;
+  if (caja) caja.classList.add('guardando');
+  /* El .select() no es decoracion: un UPDATE que la RLS rechaza no da error,
+     devuelve cero filas. Sin pedir la fila de vuelta, la ciudad diria
+     "guardado" sin haber guardado nada. Si no vuelve fila, no se guardo. */
+  const { data, error } = await sb.from('averias').update(fila).eq('id', id).select('id');
+  if (caja) caja.classList.remove('guardando');
+  const volverAtras = () => { const sel = caja && caja.querySelector('select'); if (sel) sel.value = antes; };
+  if (error){ volverAtras(); avisoFlotante('No se ha guardado: ' + error.message); return; }
+  if (!data || !data.length){
+    volverAtras();
+    avisoFlotante('No se ha guardado: tu cuenta no puede cambiar esta avería.');
+    return;
+  }
+  x.rcod = cod; x.resp = PAGA_TEXTO[cod];
+  if (caja){
+    caja.className = 'pagasel ' + (RESP_CLS[cod] || 'idle');
+    caja.title = RESP_BASE[cod] || '';
+    const t = caja.querySelector('.txt');
+    if (t) t.textContent = 'Paga: ' + PAGA_TEXTO[cod];
+  }
+  renderKpis();
+  avisoFlotante('Paga: ' + PAGA_TEXTO[cod]);
+};
+
+/* Lo mismo para lo que reporta el inquilino desde la app, pero en su tabla.
+   "Sin decidir" no es un valor: es no tener fila, asi que se borra. */
+window.guardarCargo = async function(id, quien, caja){
+  const lista = (window.APP_LA_TRIBU && window.APP_LA_TRIBU.incidencias) || [];
+  const x = lista.find(i => i.id === id);
+  if (!x || !(quien in CARGO_OPTS) || (x.cargo || '') === quien) return;
+  const antes = x.cargo || '';
+  if (caja) caja.classList.add('guardando');
+
+  let error = null, filas = null;
+  if (!quien){
+    const r = await sb.from('incident_charge').delete().eq('incident_id', id).select('incident_id');
+    error = r.error; filas = r.data;
+  } else {
+    const fila = { incident_id:id, charged_to:quien, updated_at:new Date().toISOString() };
+    if (yo) fila.updated_by = yo;
+    const r = await sb.from('incident_charge').upsert(fila).select('incident_id');
+    error = r.error; filas = r.data;
+  }
+  if (caja) caja.classList.remove('guardando');
+
+  const volverAtras = () => { const sel = caja && caja.querySelector('select'); if (sel) sel.value = antes; };
+  if (error){ volverAtras(); avisoFlotante('No se ha guardado: ' + error.message); return; }
+  if (!filas || !filas.length){
+    volverAtras();
+    avisoFlotante('No se ha guardado: tu cuenta no puede cambiar esta incidencia.');
+    return;
+  }
+
+  x.cargo = quien;
+  if (caja){
+    caja.className = 'pagasel ' + (CARGO_CLS[quien] || 'idle');
+    const t = caja.querySelector('.txt');
+    if (t) t.textContent = 'Paga: ' + CARGO_OPTS[quien];
+  }
+  avisoFlotante('Paga: ' + CARGO_OPTS[quien]);
+};
 
 sb.auth.getSession().then(({ data:{ session } }) => { if (session) arrancar(); });
 </script>
