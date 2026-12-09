@@ -630,5 +630,42 @@
       "Limpieza de zonas comunes y wifi incluidos (40 € de suministros aparte)"
     ],
     "nota": "A 10 minutos de la estación de Fuenlabrada Central y a 15 de la de La Serna, junto a la Avenida de España y los centros comerciales de Europa y Plaza de las Provincias. No se admiten parejas. Estancia mínima de 6 meses; para entrar se pide 1 mes de fianza y 1 mes de alquiler, y contrato de trabajo o carta de aceptación de la universidad. No se admiten mascotas ni menores de edad."
+  },
+  {
+    "slug": "rio-guadarrama-leganes-h2",
+    "zona": "San Nicasio · Leganés",
+    "municipio": "Leganés",
+    "calle": "Calle Río Guadarrama",
+    "cp": "28913",
+    "titulo": "Individual con cama de 135, canapé y Smart TV de 40 pulgadas",
+    "precio": 450,
+    "suministros": 40,
+    "disponible": "1 de enero de 2027",
+    "piso": "80 m², 4 habitaciones, 2 baños y cocina equipada",
+    "planta": "2ª exterior, sin ascensor",
+    "portada": "01",
+    "idealista": "112405700",
+    "claim": "Habitación individual con cama-canapé de 135 a estrenar, armario empotrado, escritorio y Smart TV de 40 pulgadas en un piso exterior y luminoso de 80 m² con 2 baños, a 8 minutos de Leganés Central y del metro de San Nicasio y a 6 de la Universidad Carlos III.",
+    "meta": "Habitación individual con cama de 135, canapé y Smart TV en Calle Río Guadarrama, San Nicasio (Leganés). Piso exterior de 80 m² con 2 baños. 450€/mes sin honorarios de agencia.",
+    "habitacion": [
+      "Cama-canapé de 135 cm a estrenar",
+      "Armario empotrado",
+      "Escritorio y silla",
+      "Cómoda de 3 cajones",
+      "Smart TV de 40 pulgadas",
+      "Nevera minibar",
+      "Ventilador de techo",
+      "Calefacción eléctrica",
+      "Ventana a la calle",
+      "Wifi en la habitación",
+      "Cerradura propia"
+    ],
+    "comunes": [
+      "Cocina totalmente amueblada y equipada, con barra comedor",
+      "2 baños completos",
+      "Limpieza de zonas comunes y wifi incluidos (40 € de suministros aparte)"
+    ],
+    "nota": "A 8 minutos de Leganés Central y del metro de San Nicasio y a 6 de la Universidad Carlos III. No se admiten parejas. Estancia mínima de 6 meses; para entrar se pide 1 mes de fianza y 1 mes de alquiler, y contrato de trabajo o carta de aceptación de la universidad. No se admiten mascotas ni menores de edad.",
+    "resumen": "🛏 Cama de 135 · 📺 Smart TV 40\" · 🚇 8 min. metro San Nicasio · 🧹 Limpieza incluida"
   }
 ]
