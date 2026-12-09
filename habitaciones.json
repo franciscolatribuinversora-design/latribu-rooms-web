@@ -593,5 +593,42 @@
     ],
     "nota": "A 7 minutos del metro de Juan de la Cierva y 10 de la Universidad Carlos III. No se admiten parejas. Estancia mínima de 6 meses; para entrar se pide 1 mes de fianza y 1 mes de alquiler, y contrato de trabajo o carta de aceptación de la universidad. No se admiten mascotas ni menores de edad.",
     "resumen": "🛏 Cama de 105 · 📺 Smart TV 32\" · 🎓 10 min. UC3M · 🧹 Limpieza incluida"
+  },
+  {
+    "slug": "sevilla-fuenlabrada-h4",
+    "calle": "Calle de Sevilla",
+    "cp": "28941",
+    "zona": "La Serna · Fuenlabrada",
+    "municipio": "Fuenlabrada",
+    "planta": "1ª exterior, con ascensor",
+    "piso": "65 m², 4 habitaciones, 1 baño, terraza y cocina equipada",
+    "disponible": "Ahora",
+    "precio": 410,
+    "suministros": 40,
+    "portada": "01",
+    "idealista": "110979379",
+    "titulo": "Individual con cama de 105, escritorio y Smart TV de 32 pulgadas",
+    "resumen": "🛏 Cama de 105 · 📺 Smart TV 32\" · 🚆 10 min. Fuenlabrada Central · 🧹 Limpieza incluida",
+    "claim": "Habitación individual con cama de 105 a estrenar, armario de puertas correderas, escritorio y Smart TV de 32 pulgadas en un piso exterior y luminoso de 65 m² con ascensor, a 10 minutos de la estación de Fuenlabrada Central y en pleno corazón de la Avenida de España.",
+    "meta": "Habitación individual con cama de 105, escritorio y Smart TV en Calle de Sevilla, La Serna (Fuenlabrada). Piso exterior de 65 m² con ascensor y terraza. 410€/mes sin honorarios de agencia.",
+    "habitacion": [
+      "Cama de 105 cm a estrenar",
+      "Armario de 2 puertas correderas",
+      "Escritorio y silla",
+      "Smart TV de 32 pulgadas",
+      "Mesita de noche y lámpara",
+      "Nevera minibar",
+      "Ventilador de techo",
+      "Calefacción eléctrica",
+      "Wifi en la habitación",
+      "Cerradura propia"
+    ],
+    "comunes": [
+      "Cocina totalmente amueblada y equipada, con barra comedor y lavadora",
+      "Baño completo con plato de ducha",
+      "Terraza",
+      "Limpieza de zonas comunes y wifi incluidos (40 € de suministros aparte)"
+    ],
+    "nota": "A 10 minutos de la estación de Fuenlabrada Central y a 15 de la de La Serna, junto a la Avenida de España y los centros comerciales de Europa y Plaza de las Provincias. No se admiten parejas. Estancia mínima de 6 meses; para entrar se pide 1 mes de fianza y 1 mes de alquiler, y contrato de trabajo o carta de aceptación de la universidad. No se admiten mascotas ni menores de edad."
   }
 ]
