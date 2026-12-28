@@ -704,5 +704,42 @@
     ],
     "nota": "A 7 minutos del metro de San Nicasio y de Leganés Central, al lado de la Universidad Carlos III; fácil aparcamiento y salida rápida a la M-40. No se admiten parejas. Estancia mínima de 6 meses; para entrar se pide 1 mes de fianza y 1 mes de alquiler, y contrato de trabajo o carta de aceptación de la universidad. No se admiten mascotas ni menores de edad.",
     "resumen": "🛏 Cama de 135 · 📺 Smart TV 40\" · 🚇 7 min. metro San Nicasio · 🧹 Limpieza incluida"
+  },
+  {
+    "slug": "extremadura-leganes-h3",
+    "zona": "San Nicasio · Leganés",
+    "municipio": "Leganés",
+    "calle": "Calle de Extremadura",
+    "cp": "28914",
+    "titulo": "Individual con cama de 105, nevera minibar y Smart TV",
+    "precio": 400,
+    "suministros": 40,
+    "disponible": "1 de febrero de 2027",
+    "piso": "70 m², 4 habitaciones, 1 baño y cocina equipada",
+    "planta": "1ª exterior, con ascensor",
+    "portada": "02",
+    "idealista": "111752912",
+    "claim": "Habitación individual con cama de 105 a estrenar, nevera minibar y Smart TV de 32 pulgadas en un piso exterior y luminoso de 70 m² con ascensor, a 7 minutos del metro de San Nicasio.",
+    "meta": "Individual con cama de 105, nevera minibar y Smart TV en Calle de Extremadura, San Nicasio (Leganés). Piso exterior de 70 m² con ascensor. 400€/mes sin honorarios de agencia.",
+    "habitacion": [
+      "Cama de 105 cm a estrenar",
+      "Nevera minibar",
+      "Armario de 3 puertas con espejo",
+      "Escritorio y silla",
+      "Smart TV de 32 pulgadas",
+      "Mesita de noche y lámpara",
+      "Ventilador de techo",
+      "Calefacción eléctrica",
+      "Ventana exterior a la calle",
+      "Wifi en la habitación",
+      "Cerradura propia"
+    ],
+    "comunes": [
+      "Cocina totalmente amueblada y equipada, con horno y microondas",
+      "Baño completo con plato de ducha",
+      "Limpieza de zonas comunes y wifi incluidos (40 € de suministros aparte)"
+    ],
+    "nota": "A 7 minutos del metro de San Nicasio y 8 de Leganés Central; fácil aparcamiento y salida rápida a la M-40. No se admiten parejas. Estancia mínima de 6 meses; para entrar se pide 1 mes de fianza y 1 mes de alquiler, y contrato de trabajo o carta de aceptación de la universidad. No se admiten mascotas ni menores de edad.",
+    "resumen": "🛏 Cama de 105 · 🧊 Nevera minibar · 📺 Smart TV 32\" · 🛗 Con ascensor"
   }
 ]
